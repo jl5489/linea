@@ -6,6 +6,12 @@
 
 *LINEA is a 3D line-art racing game that fills with colour as you drive, folding into 2D along the way. One HTML file, raw WebGL2, no dependencies.*
 
+[![预告片：线稿老街变成彩色，再变成地图、皮影和霓虹](docs/trailer.gif)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
+
+**[▶ 开始玩](https://jl5489.github.io/linea/)**　·　[看有声预告片（21 秒）](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
+
+预告片全是游戏引擎的真实画面，上色速度调快了，也藏起了仪表。
+
 ![新山老街，线稿正在变成彩色](docs/old-street.jpg)
 
 | 霓虹 | 皮影（横版 2D） | 柔佛海峡 |
