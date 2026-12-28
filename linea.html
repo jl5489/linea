@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self' ws: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <title>LINEA 线外</title>
+<meta name="description" content="世界是一张没上色的线稿，开过去，把它画完。3D 线稿赛车，打开就能玩，也能和朋友联机。">
 <style>
 :root{--ink:#2a2c33;--paper:#f7f3e8;--red:#e0262f;--kai:"STKaiti","KaiTi","Kaiti SC","FangSong",serif;--num:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;--ui:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -139,9 +141,8 @@ input[type=range]{accent-color:var(--red);width:100%}
 </div></main>
 <section id="pause" class="scr"><div class="sheet"><h1>暂停</h1><label>音乐<input type="range" id="vm" min="0" max="1" step=".05"></label><label>音效<input type="range" id="vs" min="0" max="1" step=".05"></label><label>画质<select id="vq"><option value="auto">自动</option><option value="-1">极速</option><option value="0">流畅</option><option value="1">清晰</option><option value="2">华丽</option></select></label><p id="fpsT" style="font-size:14px;font-weight:700;margin-top:12px"></p><p id="gpuTip" hidden></p><div class="row"><button class="go" id="resume">继续</button><button id="again">重新开始</button><button id="home">回标题</button></div></div></section>
 <section id="lobby" class="scr"><div class="sheet"><h1>和朋友一起玩</h1>
-<div id="lbOff"><p>一台电脑当房主，双击游戏旁边的<b>「和朋友一起玩.bat」</b>，它会自动打开联机页并显示一个网址。朋友连同一个 WiFi，用电脑或手机浏览器打开那个网址就行，不用装东西。</p></div>
-<div id="lbJoin" hidden><label>名字<input type="text" id="lbName" maxlength="10" autocomplete="off"></label><p>你的车和颜色在标题页的「车库」里换。</p><div class="row"><button class="go" id="lbIn">进房间</button></div></div>
-<div id="lbRoom" hidden><p>朋友打开这个网址：</p><div id="lbAddr"></div><div id="lbList"></div><label>起点<select id="lbMap"></select></label><label>长度<select id="lbLen"><option value="1">1 张地图</option><option value="3">3 张地图</option><option value="5">5 张地图</option><option value="8">跑完全部 8 张</option></select></label><label>难度<select id="lbDif"></select></label><div class="row"><button class="go" id="lbGo">开跑</button><p id="lbWait">等房主开跑</p></div></div>
+<div id="lbJoin" hidden><label>名字<input type="text" id="lbName" maxlength="10" autocomplete="off"></label><label id="lbCodeL">房间码<input type="text" id="lbCode" placeholder="加入朋友才要填" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p>你的车和颜色在标题页的「车库」里换。</p><div class="row"><button class="go" id="lbNew">开房间</button><button class="go" id="lbIn">进房间</button></div></div>
+<div id="lbRoom" hidden><p id="lbHow"></p><div id="lbAddr"></div><div class="row" id="lbShare" style="margin:0 0 8px"><button id="lbCopy">复制链接</button><b id="lbCodeT" style="align-self:center"></b></div><div id="lbList"></div><label>起点<select id="lbMap"></select></label><label>长度<select id="lbLen"><option value="1">1 张地图</option><option value="3">3 张地图</option><option value="5">5 张地图</option><option value="8">跑完全部 8 张</option></select></label><label>难度<select id="lbDif"></select></label><div class="row"><button class="go" id="lbGo">开跑</button><p id="lbWait">等房主开跑</p></div></div>
 <p id="lbMsg" role="status" style="color:var(--red);font-weight:700;margin-top:12px"></p><div class="row" style="margin-top:12px"><button id="lbX">回标题</button></div></div></section>
 <section id="garage" class="scr"><div class="sheet"><h1>车库</h1><div id="garRows"></div><div id="garCol" role="group" aria-label="车色"></div><div class="row" style="margin-top:16px"><button class="go" id="garX">就开这台</button></div></div></section>
 <section id="bag" class="scr"><div class="sheet"><h1>技能包</h1><div id="bagRows"></div><p style="margin-top:14px">吃颜料、擦身、飞越、踩车都会给技能充能，充满按 <kbd>E</kbd>。</p><div class="row" style="margin-top:14px"><button class="go" id="bagX">好了</button></div></div></section>
@@ -1325,17 +1326,125 @@ class Game{
     if(this.mp)Net.labels(vp,O);UI.frame(this,cc);}
 }
 
-/* ===== 7.5 同网络联机 =====
-   主机电脑运行 linea_server.py, 其他人用浏览器打开它给的网址。
+/* ===== 7.4 跨网络联机 =====
+   房主的浏览器就是服务器 (Relay, 规则和 linea_server.py 一样), 朋友用 WebRTC 直接连到房主, 传输全程加密。
+   两个公共 MQTT 服务只负责让双方互相找到。配对消息用房间码加密, 主题名也由房间码算出, 所以服务方看不到内容。
+   没有中转服务器: 双方网络都不允许直连时 (部分手机流量、公司网络) 会连不上。 */
+const SITE='https://jl5489.github.io/linea/',ROOMCH='23456789ABCDEFGHJKMNPQRSTUVWXYZ',CODELEN=8;
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const roomCode=v=>{v=String(v).trim();const m=/[?&]room=([^&#]+)/i.exec(v);return(m?m[1]:v).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,CODELEN);};
+const newCode=()=>[...crypto.getRandomValues(new Uint32Array(CODELEN))].map(n=>ROOMCH[n%ROOMCH.length]).join('');
+
+// 最小的 MQTT 3.1.1 客户端: 只订阅一个主题, 只发 QoS 0
+class Mqtt{
+  constructor(url,sub,onmsg,onup){this.url=url;this.sub=sub;this.onmsg=onmsg;this.onup=onup;this.n=0;this.open();}
+  str(t){const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b];}
+  pack(h,body){const l=[];let n=body.length;do{let d=n%128;n=n>>7;l.push(n?d|128:d);}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);if(this.w.readyState===1)this.w.send(o);}
+  open(){if(this.off)return;const w=this.w=new WebSocket(this.url,'mqtt');w.binaryType='arraybuffer';let buf=new Uint8Array(0);
+    w.onopen=()=>this.pack(0x10,[...this.str('MQTT'),4,2,0,30,...this.str('l'+newCode()+newCode())]);
+    w.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;if(buf.length>65536){w.close();return;}
+      for(;;){let i=1,n=0,m=1,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128;}while(d&128&&i<5);if(buf.length<i+n)return;const h=buf[0]>>4,qos=buf[0]>>1&3,p=buf.slice(i,i+n);buf=buf.slice(i+n);
+        if(h===2){if(p[1]){w.close();return;}this.pack(0x82,[0,1,...this.str(this.sub),0]);this.iv=setInterval(()=>this.pack(0xc0,[]),20000);}
+        else if(h===9){this.n=0;this.up=true;this.onup();}
+        else if(h===3){const t=p[0]<<8|p[1];this.onmsg(p.slice(2+t+(qos?2:0)));}}};
+    w.onclose=()=>{clearInterval(this.iv);this.up=false;if(!this.off)this.rt=setTimeout(()=>this.open(),Math.min(30000,1500*2**this.n++));};}
+  pub(t,data){if(this.up)this.pack(0x30,[...this.str(t),...data]);}
+  close(){this.off=true;clearTimeout(this.rt);clearInterval(this.iv);this.w.close();}
+}
+// 用房间码加密的配对频道
+class Signal{
+  constructor(code,me,onmsg,onup){this.seen=new Set();this.bs=[];this.ready=(async()=>{const te=new TextEncoder(),k=await crypto.subtle.importKey('raw',te.encode(code),'PBKDF2',false,['deriveBits']);
+      const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('linea-room-v1'),iterations:200000},k,384));
+      this.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);this.base='linea-race/'+[...bits.slice(32)].map(b=>b.toString(16).padStart(2,'0')).join('')+'/';
+      if(this.off)return;const got=async d=>{let m;try{m=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},this.key,d.slice(12))));}catch(e){return;}if(this.off||!m||this.seen.has(m.n))return;this.seen.add(m.n);onmsg(m);};
+      this.bs=BROKERS.map(u=>new Mqtt(u,this.base+me,got,onup));})();}
+  async send(to,m){await this.ready;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,new TextEncoder().encode(JSON.stringify({...m,n:newCode()+newCode()})))),d=new Uint8Array(12+c.length);d.set(iv);d.set(c,12);for(const b of this.bs)b.pub(this.base+to,d);}
+  close(){this.off=true;for(const b of this.bs)b.close();}
+}
+
+// 房间规则。conn 只需要 send(对象) 和 close()
+class Relay{
+  constructor(){this.ps=new Map();this.next=1;this.busy=false;this.racers=new Set();this.o={map:0,len:3,diff:1};}
+  num(v,a,b){v=Number(v);if(!(v>=a&&v<=b))throw 0;return v;}
+  cast(m,skip){for(const p of this.ps.values())if(p!==skip)p.send(m);}
+  roster(){this.cast({t:'list',p:[...this.ps.values()].map(p=>({id:p.id,name:p.name,color:p.color,car:p.car})),busy:this.busy});this.cast({t:'opt',...this.o});}
+  leaveRace(id){this.racers.delete(id);if(this.busy&&!this.racers.size){this.busy=false;this.roster();}}
+  drop(p){if(!p.id||!this.ps.delete(p.id))return;this.leaveRace(p.id);this.roster();}
+  handle(p,m){try{this.take(p,m);}catch(e){if(e!==0&&!(e instanceof TypeError))throw e;}}
+  take(p,m){const n=this.num,t=m.t;
+    if(t==='hi'){if(p.id)return;if(this.ps.size>=8){p.send({t:'full'});return;}
+      const name=[...String(m.name||'').replace(/[\p{C}]/gu,'')].slice(0,10).join('').trim(),color=n(m.color||0,0,7)|0,car=n(m.car||0,0,5)|0;
+      p.id=this.next++;Object.assign(p,{name:name||'车手'+p.id,color,car});this.ps.set(p.id,p);p.send({t:'you',id:p.id});this.roster();return;}
+    if(!p.id)return;
+    if(t==='s')this.cast({t:'s',id:p.id,s:n(m.s,-10,1e6),x:n(m.x,-50,50),y:n(m.y,-50,50),v:n(m.v,0,200),a:n(m.a,-1e4,1e4),r:n(m.r,-50,50),b:m.b?1:0,h:m.h?1:0},p);
+    else if(t==='hit')this.cast({t:'hit',id:String(m.id).slice(0,24)},p);
+    else if(t==='ink')this.cast({t:'ink',from:p.id},p);
+    else if(t==='fin'){this.cast({t:'fin',from:p.id,time:n(m.time,0,1e5),score:n(m.score,0,1e9)|0});this.leaveRace(p.id);}
+    else if(t==='quit')this.leaveRace(p.id);
+    else if((t==='opt'||t==='go')&&p.id===Math.min(...this.ps.keys())){
+      if(t==='opt'){this.o={map:n(m.map,0,7)|0,len:n(m.len,1,8)|0,diff:n(m.diff,0,2)|0};this.roster();}
+      else if(!this.busy){this.busy=true;this.racers=new Set(this.ps.keys());const seed=Math.random()*(1<<30)|0;
+        // 离得远的人晚收到, 扣掉路上的时间, 大家才会同时起跑
+        for(const q of this.ps.values())q.send({t:'go',seed,...this.o,lag:Math.min(900,(q.rtt||0)/2)});this.roster();}}}
+}
+
+// 一条到对方的 WebRTC 连接: ch 可靠有序, fast 只传位置, 丢了就算
+class Link{
+  constructor(h){this.h=h;this.dead=false;this.seen=performance.now();
+    const c=this.pc=new RTCPeerConnection({iceServers:ICE});
+    this.ch=c.createDataChannel('c',{negotiated:true,id:0});this.fast=c.createDataChannel('u',{negotiated:true,id:1,ordered:false,maxRetransmits:0});
+    c.onconnectionstatechange=()=>{if(c.connectionState==='failed')this.close();};
+    this.ch.onopen=()=>{this.seen=performance.now();this.up=true;h.open();};this.ch.onclose=()=>this.close();
+    this.ch.onmessage=this.fast.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>4096)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m||typeof m!=='object')return;this.seen=performance.now();
+      if(m.t==='ping'){this.send({t:'pong',n:m.n});return;}if(m.t==='pong'){const r=performance.now()-m.n;if(r>=0&&r<5000)this.rtt=this.rtt?Math.min(r,this.rtt*.7+r*.3):r;return;}h.msg(m);};
+    this.iv=setInterval(()=>{if(performance.now()-this.seen>(this.up?15000:25000))this.close();else if(this.up)this.send({t:'ping',n:performance.now()});},2000);}
+  // 等候选地址收集完 (最多 2 秒), 一条消息带走全部
+  async local(d){await this.pc.setLocalDescription(d);if(this.pc.iceGatheringState!=='complete')await new Promise(ok=>{const t=setTimeout(ok,2000);this.pc.addEventListener('icegatheringstatechange',()=>{if(this.pc.iceGatheringState==='complete'){clearTimeout(t);ok();}});});return this.pc.localDescription.toJSON();}
+  async offer(){return this.local(await this.pc.createOffer());}
+  async answer(sdp){await this.pc.setRemoteDescription(sdp);return this.local(await this.pc.createAnswer());}
+  send(m){const c=m.t==='s'?this.fast:this.ch;if(c.readyState==='open'&&!(m.t==='s'&&c.bufferedAmount>4000))try{c.send(JSON.stringify(m));}catch(e){}}
+  close(){if(this.dead)return;this.dead=true;clearInterval(this.iv);try{this.pc.close();}catch(e){}this.h.close();}
+}
+
+// 给 Net 用的"假 WebSocket": 房主和客人都长一样。onopen / onmessage(对象) / onclose(原因)
+class Room{
+  constructor(code){this.isHost=!code;this.code=code||newCode();this.readyState=0;this.links=new Map();this.me=newCode()+newCode();
+    this.sg=new Signal(this.code,this.isHost?'host':this.me,m=>this.heard(m),()=>this.found());
+    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'找不到这个房间，检查房间码，或请房主重新开一个':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?12000:20000);}
+  found(){this.online=true;if(this.isHost){if(!this.relay)this.begin();}else this.dial();}
+  begin(){const r=this.relay=new Relay(),self={send:m=>queueMicrotask(()=>this.readyState===1&&this.onmessage(m))};this.readyState=1;this.toHost=m=>r.handle(self,m);this.onopen();}
+  async dial(){if(this.link||this.readyState)return;const l=this.link=new Link({open:()=>{this.readyState=1;clearInterval(this.rt);this.sg.close();this.toHost=m=>l.send(m);this.onopen();},msg:m=>this.onmessage(m),close:()=>this.end(this.readyState?'和房主的连接断开了':'连不上房主，两边的网络不允许直连，换个 WiFi 再试')});
+    const sdp=await l.offer(),say=()=>this.readyState||this.answered||this.sg.send('host',{type:'offer',src:this.me,sdp});say();this.rt=setInterval(say,3000);}
+  async heard(m){try{
+    if(!this.isHost){if(m.type==='answer'&&this.link&&!this.answered){this.answered=true;await this.link.pc.setRemoteDescription(m.sdp);}return;}
+    if(m.type!=='offer'||typeof m.src!=='string'||m.src.length!==CODELEN*2||!this.relay)return;const old=this.links.get(m.src);
+    if(old){if(old.sdp)this.sg.send(m.src,{type:'answer',sdp:old.sdp});return;}if(this.links.size>=16)return;
+    const r=this.relay,p={send:x=>l.send(x),get rtt(){return l.rtt;}},l=new Link({open(){},msg:x=>r.handle(p,x),close:()=>{this.links.delete(m.src);r.drop(p);}});this.links.set(m.src,l);
+    try{l.sdp=await l.answer(m.sdp);}catch(e){l.close();return;}this.sg.send(m.src,{type:'answer',sdp:l.sdp});
+  }catch(e){}}
+  send(m){if(this.readyState===1)this.toHost(m);}
+  end(why){if(this.readyState===3)return;this.readyState=3;clearTimeout(this.to);clearInterval(this.rt);this.sg.close();for(const l of[...this.links.values()])l.close();if(this.link)this.link.close();this.onclose(why);}
+  close(){this.end('');}
+}
+
+/* ===== 7.5 联机 =====
+   同一个 WiFi: 主机电脑运行 linea_server.py (http 网址), 走 WebSocket。
+   其他情况 (公开网站, 或直接打开文件): 用房间码, 走 74_online.js 的 Room。
    赛道/道具由同一颗种子生成, 车流由同一个比赛时钟推算, 网络上只传各自的位置。 */
 const CARMAT=['RED','BLUE','YELLOW','GREEN','CWHITE','NEON1','GREY','DROP3'];
-const Net={ws:null,on:location.protocol.startsWith('http'),id:0,list:[],peers:new Map(),fin:[],racing:false,opt:{map:0,len:3,diff:1},tags:new Map(),
-  connect(name,color,car){if(this.ws)this.ws.close();const w=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-    w.onopen=()=>this.send({t:'hi',name,color,car});w.onclose=()=>{if(this.ws!==w)return;this.ws=null;this.list=[];this.peers.clear();this.clearTags();this.ui('连接断开了');};
+const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.search),id:0,list:[],peers:new Map(),fin:[],racing:false,opt:{map:0,len:3,diff:1},tags:new Map(),
+  connect(name,color,car,code){if(this.ws){const o=this.ws;this.ws=null;o.close();}
+    if(!this.lan){const r=this.ws=new Room(code);r.onopen=()=>this.send({t:'hi',name,color,car});r.onmessage=m=>{if(this.ws===r)this.recv(m);};r.onclose=why=>this.lost(r,why);this.ui();return;}
+    const w=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+    w.onopen=()=>this.send({t:'hi',name,color,car});w.onclose=()=>this.lost(w,'连接断开了');
     w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}this.recv(m);};},
-  send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(JSON.stringify(m));},
+  lost(w,why){if(this.ws!==w)return;this.ws=null;this.list=[];this.peers.clear();this.clearTags();if(this.racing&&this.G.mp&&!this.G.shown)this.G.say(why||'连接断开了','full');this.ui(why);},
+  send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(this.lan?JSON.stringify(m):m);},
+  link(){return(location.protocol==='https:'?location.origin+location.pathname.replace(/linea\.html$/,''):SITE)+'?room='+this.ws.code;},
   host(){return this.list.length&&this.list[0].id===this.id;},
   recv(m){const G=this.G;
+    if(m.t==='full'){const w=this.ws;this.lost(w,'房间满了，最多 8 人');w.close();return;}
     if(m.t==='you'){this.id=m.id;return;}
     if(m.t==='list'){this.list=m.p;this.busy=m.busy;this.addr=m.addr||this.addr;for(const k of[...this.peers.keys()])if(!m.p.some(q=>q.id===k)){this.peers.delete(k);this.dropTag(k);}this.ui();if(this.racing)this.rank();return;}
     if(m.t==='opt'){this.opt={map:m.map,len:m.len,diff:m.diff};this.ui();return;}
@@ -1363,8 +1472,8 @@ const Net={ws:null,on:location.protocol.startsWith('http'),id:0,list:[],peers:ne
   rank(){const o=this.order(),r=$('rank');r.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div');e.className='o'+(q.id===this.id?' me':'');e.textContent=(i+1)+'  '+q.name;return e;}));},
   showRank(){const o=this.order(),b=$('mpRows');b.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div'),n=document.createElement('span'),t=document.createElement('b');n.textContent=(i+1)+'  '+q.name;if(q.id===this.id)n.style.color='var(--red)';t.textContent=q.f?q.f.time.toFixed(2)+' 秒　'+NF.format(q.f.score):'还在跑';e.append(n,t);return e;}));
     const i=o.findIndex(q=>q.id===this.id);if(this.G.mp&&!this.G.mp.cnt){this.G.mp.cnt=1;Prog.add('mp');if(i===0&&o.length>1)Prog.add('mpWin');Prog.save();}$('mpWhy').textContent=i===0?'第一名':'第 '+(i+1)+' 名';UI.show('mpres');Snd.mute();},
-  ui(msg){if(!$('lobby'))return;const L=this.list,h=this.host(),j=!!this.ws;$('lbJoin').hidden=j;$('lbRoom').hidden=!j;$('lbMsg').textContent=msg||(this.busy&&!this.racing?'他们正在比赛，这局跑完就能加入':'');
-    if(!j)return;$('lbAddr').textContent='http://'+(this.addr||[location.host])[0];
+  ui(msg){if(!$('lobby'))return;const L=this.list,h=this.host(),j=!!this.ws;const wait=j&&!L.length;$('lbJoin').hidden=j;$('lbRoom').hidden=!j||wait;$('lbCodeL').hidden=this.lan;$('lbNew').hidden=this.lan;$('lbIn').textContent=this.lan?'进房间':'加入房间';$('lbShare').hidden=this.lan;$('lbHow').textContent=this.lan?'朋友打开这个网址：':'把链接发给朋友，点开就能进来：';$('lbMsg').textContent=msg||(this.busy&&!this.racing?'他们正在比赛，这局跑完就能加入':wait?'正在连接…':'');
+    if(!j||wait)return;$('lbAddr').textContent=this.lan?'http://'+(this.addr||[location.host])[0]:this.link();$('lbCodeT').textContent=this.lan?'':'房间码 '+this.ws.code;
     $('lbList').replaceChildren(...L.map((q,i)=>{const e=document.createElement('div'),d=document.createElement('i'),n=document.createElement('span');d.style.background=(BASEPAL[CARMAT[q.color%8]]||'#888').split('*')[0];n.textContent=q.name+'　'+(GARAGE[q.car]||GARAGE[0]).name+(i?'':'（房主）')+(q.id===this.id?' ← 你':'');e.append(d,n);return e;}));
     $('lbMap').value=this.opt.map;$('lbLen').value=this.opt.len;$('lbDif').value=this.opt.diff;$('lbDif').disabled=!h;$('lbMap').disabled=$('lbLen').disabled=!h;$('lbGo').hidden=!h;$('lbGo').disabled=!!this.busy;$('lbWait').hidden=h;}
 };
@@ -1398,7 +1507,7 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
     const h=$('bh');this.bar(h,P.hp/100);h.style.setProperty('--c',P.hp<35?'#e0262f':'#2f9e76');this.bar($('bn'),P.nitro);$('bn').classList.toggle('hot',P.boost>0);
     $('kr').setAttribute('width',(440*g.color).toFixed(1));this.set('btxt',g.full?'全彩 ×2':'上色');},
   show(id){for(const k of['title','pause','res','lobby','mpres','bag','ach','garage'])$(k).classList.toggle('on',k===id);const play=!id;$('hud').classList.toggle('on',play||id==='pause');$('btnP').classList.toggle('on',play);$('touch').classList.toggle('on',play);
-    if(id){const b={title:'play',pause:'resume',res:'r1',lobby:Net.ws?'lbGo':'lbIn',mpres:'mpBack',bag:'bagX',garage:'garX',ach:'achX'}[id];$(b).focus({preventScroll:true});}else document.activeElement&&document.activeElement.blur();},
+    if(id){const b={title:'play',pause:'resume',res:'r1',lobby:Net.ws?'lbGo':Net.lan||$('lbCode').value?'lbIn':'lbNew',mpres:'mpBack',bag:'bagX',garage:'garX',ach:'achX'}[id];$(b).focus({preventScroll:true});}else document.activeElement&&document.activeElement.blur();},
   // 标题按钮上的进度, 地图缩略图上的印章
   prog(){$('bCar').textContent='车库：'+G_().my.name;$('bAch').textContent=`成就 ${Prog.done.size}/${ACH.length}`;$('lapT').textContent=Prog.s.fin?`已跑完 ${Prog.s.fin} 圈`:'';$('bBag').textContent='技能包：'+PACKS[Prog.pack].name;[...$('maps').children].forEach((e,i)=>{const b=Prog.book[ORDER[i]]||{};e.dataset.s=b.full?'全彩':b.done?'到过':'';});},
   garage(){const g=G_();$('garRows').replaceChildren(...GARAGE.map((c,i)=>{const b=document.createElement('button');b.className='gr';b.setAttribute('aria-pressed',g.my===c);const T=(t,x,p=b)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e;};T('b',c.name);T('span',c.tip);const w=document.createElement('div');b.append(w);[['极速',(c.v-.86)/.24],['加速',(c.a-.8)/.42],['操控',(c.h-.78)/.44],['耐撞',(1.5-c.d)/1]].forEach(([n,v])=>{T('i',n,w);const m=document.createElement('u');m.style.setProperty('--p',clamp(v,.1,1));w.append(m);});
@@ -1428,11 +1537,13 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
   $('bBag').onclick=()=>{UI.bag();UI.show('bag');};$('bAch').onclick=()=>{UI.ach();UI.show('ach');};$('bagX').onclick=$('achX').onclick=()=>UI.show('title');$('bCar').onclick=()=>{G.show=1;UI.garage();UI.show('garage');};$('garX').onclick=()=>{G.show=0;UI.show('title');};
   const Q=$('vq');Q.value=store.get('q','auto');Q.onchange=()=>{store.set('q',Q.value);applyQ();};const applyQ=()=>{const v=Q.value;R.auto=v==='auto';const m=store.get('aq',null),ok=R.auto&&m&&m.g===R.gpu&&Date.now()-m.at<432e5;R.setTier(ok?m.t:R.auto?(R.weak?0:2):+v);if(ok)R.scale=m.s;slow=n=0;};$('gpuTip').hidden=!R.weak;$('gpuTip').textContent=R.soft?'浏览器没开硬件加速，会很卡。请到浏览器设置里打开「使用图形加速」。':'浏览器正在用集成显卡。想要最高画质：Windows 设置 → 系统 → 屏幕 → 显示卡，把浏览器设成「高性能」，再重开。';
   // 联机大厅
-  Net.G=G;const lobby=()=>{UI.show('lobby');Net.ui();$('lbOff').hidden=Net.on;$('lbJoin').hidden=!Net.on||!!Net.ws;};$('friends').onclick=lobby;$('lbX').onclick=()=>{if(Net.ws){const w=Net.ws;Net.ws=null;w.close();Net.list=[];}home();};
+  Net.G=G;const lobby=()=>{UI.show('lobby');Net.ui();};$('friends').onclick=lobby;$('lbX').onclick=()=>{if(Net.ws){const w=Net.ws;Net.ws=null;w.close();Net.list=[];}home();};
   ORDER.forEach((q,i)=>$('lbMap').add(new Option(CH[q].name,i)));$('lbName').value=store.get('name','');
-  $('lbIn').onclick=()=>{store.set('name',$('lbName').value);Net.connect($('lbName').value,store.get('col',0),store.get('car',0));};const opt=()=>Net.send({t:'opt',map:+$('lbMap').value,len:+$('lbLen').value,diff:+$('lbDif').value});$('lbMap').onchange=$('lbLen').onchange=$('lbDif').onchange=opt;$('lbGo').onclick=()=>Net.send({t:'go'});
-  Net.begin=m=>{audio();const me=Net.me();G.W.base=m.map;G.paused=false;G.reset(false,{seed:m.seed,len:m.len,diff:m.diff,t0:performance.now()+3000});const i=Net.list.findIndex(q=>q.id===Net.id);G.P.x=LANES[i%4];G.camX=G.P.x;G.P.s=START-(i>>2)*8;G.phase='count';G.cd=3.001;G.shown=false;Snd.playing=true;Snd.step=0;UI.show(null);UI.big(3);Snd.fx('count');Net.rank();};
-  const back=()=>{Net.racing=false;Net.clearTags();G.shown=false;G.phase='title';G.reset(true);lobby();};$('mpBack').onclick=back;if(Net.on&&location.search.includes('mp'))lobby();
+  const enter=code=>{store.set('name',$('lbName').value);Net.connect($('lbName').value,store.get('col',0),store.get('car',0),code);};$('lbNew').onclick=()=>enter('');$('lbIn').onclick=()=>{const c=roomCode($('lbCode').value);if(!Net.lan&&c.length!==CODELEN){Net.ui('先填 8 位房间码');$('lbCode').focus();return;}$('lbCode').value=c;enter(c);};
+  $('lbCopy').onclick=async()=>{const u=Net.link();try{if(TOUCH&&navigator.share)await navigator.share({title:'LINEA',url:u});else{await navigator.clipboard.writeText(u);$('lbCopy').textContent='复制好了';setTimeout(()=>$('lbCopy').textContent='复制链接',1600);}}catch(e){if(e.name!=='AbortError'){getSelection().selectAllChildren($('lbAddr'));Net.ui('请手动复制上面的链接');}}};const opt=()=>Net.send({t:'opt',map:+$('lbMap').value,len:+$('lbLen').value,diff:+$('lbDif').value});$('lbMap').onchange=$('lbLen').onchange=$('lbDif').onchange=opt;$('lbGo').onclick=()=>Net.send({t:'go'});
+  Net.begin=m=>{audio();const me=Net.me();G.W.base=m.map;G.paused=false;G.reset(false,{seed:m.seed,len:m.len,diff:m.diff,t0:performance.now()+3000-(m.lag||0)});const i=Net.list.findIndex(q=>q.id===Net.id);G.P.x=LANES[i%4];G.camX=G.P.x;G.P.s=START-(i>>2)*8;G.phase='count';G.cd=3.001-(m.lag||0)/1000;G.shown=false;Snd.playing=true;Snd.step=0;UI.show(null);UI.big(3);Snd.fx('count');Net.rank();};
+  addEventListener('pagehide',()=>{if(Net.ws)Net.ws.close();});
+  const back=()=>{Net.racing=false;Net.clearTags();G.shown=false;G.phase='title';G.reset(true);lobby();};$('mpBack').onclick=back;const rm=roomCode((/[?&]room=[^&#]+/i.exec(location.search)||[''])[0]);if(rm&&!Net.lan)$('lbCode').value=rm;if(rm||Net.lan&&location.search.includes('mp'))lobby();
   $('r2').onclick=()=>{UI.show(null);G.continueLap();};
   const vol=()=>{Snd.vol={music:muted?0:+$('vm').value,sfx:muted?0:+$('vs').value};Snd.setVol();if(!muted)store.set('vol',Snd.vol);sndUI();};
   const sndUI=()=>{const on=Snd.ac&&Snd.ac.state!=='closed'&&!muted&&Snd.vol.music+Snd.vol.sfx>0;$('btnS').textContent=on?'声音 开':'声音 关';$('btnS').setAttribute('aria-pressed',!!on);};
