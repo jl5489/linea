@@ -170,7 +170,7 @@ function buildWheel(){const g=new Geo(),n=18,w=.105;
 
 /* ---- 场景物件 ---- */
 const MESH={
-  car:()=>buildCar(SEDAN),bmw:()=>buildCar(BMW),supra:()=>buildCar(SUPRA),tesla:()=>buildCar(TESLA),gclass:()=>buildCar(GCLASS),hatch:()=>buildCar(HATCH),suv:()=>buildCar(SUV),truck:buildTruck,wheel:buildWheel,
+  car:()=>buildCar(SEDAN),bmw:()=>buildCar(BMW),tesla:()=>buildCar(TESLA),gclass:()=>buildCar(GCLASS),hatch:()=>buildCar(HATCH),suv:()=>buildCar(SUV),truck:buildTruck,wheel:buildWheel,
   palm(){const g=new Geo(),P=[];for(let k=0;k<=7;k++){const t=k/7;P.push([.9*t*t,7*t,0]);}g.part=1;g.tube(P,t=>lerp(.2,.11,t),M.TRUNK,7);
     for(let f=0;f<9;f++){g.part=2+f;const a=f/9*TAU+.3,len=2.9+hash(f)*.7,m=f%2?M.LEAF:M.LEAF2,seg=5,c=Math.cos(a),s=Math.sin(a);
       const pt=(t,w)=>{const r=len*t,y=7+.55*Math.sin(t*2.6)-1.7*t*t;const q=w*.42*Math.sin(PI*Math.min(1,t*.86+.12));return[.9+c*r-s*q,y-Math.abs(w)*.14,s*r+c*q];};
@@ -211,7 +211,7 @@ const MESH={
   barrier(){const g=new Geo();for(const x of[-1.05,1.05]){g.part=1;g.box(x,0,0,.12,1.15,.55,M.POLE);}for(let k=0;k<6;k++){g.part=2+k;const x=-1.32+k*.44;for(const z of[-.08,.08])g.quad([x,.5,z],[x+.44,.5,z],[x+.44,1.12,z],[x,1.12,z],k%2?M.WHITE:M.RED);}g.part=9;g.box(0,1.12,0,2.64,.05,.16,M.WHITE);g.part=10;g.ball(-1.05,1.3,0,.13,.13,.13,M.LAMP,8);g.ball(1.05,1.3,0,.13,.13,.13,M.LAMP,8);return g;},
   crate(){const g=new Geo();g.part=1;g.box(0,0,0,1.5,1.5,1.5,M.WOOD);g.part=2;for(const z of[-.77,.77]){g.box(0,.02,z,1.5,.2,.05,M.TRUNK);g.box(0,1.28,z,1.5,.2,.05,M.TRUNK);}for(const x of[-.77,.77]){g.part=3;g.box(x,.02,0,.05,.2,1.5,M.TRUNK);g.box(x,1.28,0,.05,.2,1.5,M.TRUNK);g.quad([x*1.01,.2,-.7],[x*1.01,.2,-.5],[x*1.01,1.28,.7],[x*1.01,1.28,.5],M.TRUNK);}return g;},
   drop(){const g=new Geo();g.part=1;g.tube([0,.06,.16,.3,.46,.62,.8,1].map(t=>[0,t*1.15,0]),t=>[0,.2,.33,.41,.38,.26,.12,.005][Math.round(t*7)],M.BODY,12);return g;},
-  flame(){const g=new Geo();g.part=1;g.tube([0,.12,.3,.55,.8,1].map(t=>[0,0,-t]),t=>[.1,.15,.14,.1,.05,.004][Math.round(t*5)],M.SPARK,8);return g;},
+  flame(){const g=new Geo();g.part=1;g.tube([0,.12,.3,.55,.8,1].map(t=>[0,0,-t]),t=>[.1,.15,.14,.1,.05,.004][Math.round(t*5)],M.BODY,8);return g;},
   under(){const g=new Geo();g.part=1;const P=[];for(let k=0;k<20;k++){const a=k/20*TAU,e=q=>Math.sign(q)*Math.pow(Math.abs(q),.35);P.push([e(Math.cos(a)),0,e(Math.sin(a))]);}for(let k=0;k<20;k++)g.tri([0,0,0],P[k],P[(k+1)%20],M.BLACK);return g;},
   pad(){const g=new Geo();for(let k=0;k<3;k++){g.part=1+k;const z=-1.6+k*1.5;for(const s of[1,-1])g.quad([0,.04,z+1],[0,.04,z+.2],[s*1.4,.04,z-.8],[s*1.4,.04,z],M.PAD);}return g;},
   // 三层骑楼: 拱窗 + 女儿墙, 跟两层的混排

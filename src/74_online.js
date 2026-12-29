@@ -40,14 +40,14 @@ class Relay{
   constructor(){this.ps=new Map();this.next=1;this.busy=false;this.racers=new Set();this.o={map:0,len:3,diff:1};}
   num(v,a,b){v=Number(v);if(!(v>=a&&v<=b))throw 0;return v;}
   cast(m,skip){for(const p of this.ps.values())if(p!==skip)p.send(m);}
-  roster(){this.cast({t:'list',p:[...this.ps.values()].map(p=>({id:p.id,name:p.name,color:p.color,car:p.car})),busy:this.busy});this.cast({t:'opt',...this.o});}
+  roster(){this.cast({t:'list',p:[...this.ps.values()].map(p=>({id:p.id,name:p.name,paint:p.paint,car:p.car})),busy:this.busy});this.cast({t:'opt',...this.o});}
   leaveRace(id){this.racers.delete(id);if(this.busy&&!this.racers.size){this.busy=false;this.roster();}}
   drop(p){if(!p.id||!this.ps.delete(p.id))return;this.leaveRace(p.id);this.roster();}
   handle(p,m){try{this.take(p,m);}catch(e){if(e!==0&&!(e instanceof TypeError))throw e;}}
   take(p,m){const n=this.num,t=m.t;
     if(t==='hi'){if(p.id)return;if(this.ps.size>=8){p.send({t:'full'});return;}
-      const name=[...String(m.name||'').replace(/[\p{C}]/gu,'')].slice(0,10).join('').trim(),color=n(m.color||0,0,7)|0,car=n(m.car||0,0,5)|0;
-      p.id=this.next++;Object.assign(p,{name:name||'车手'+p.id,color,car});this.ps.set(p.id,p);p.send({t:'you',id:p.id});this.roster();return;}
+      const name=[...String(m.name||'').replace(/[\p{C}]/gu,'')].slice(0,10).join('').trim(),paint=paintOf(String(m.paint)),car=n(m.car||0,0,5)|0;
+      p.id=this.next++;Object.assign(p,{name:name||'车手'+p.id,paint,car});this.ps.set(p.id,p);p.send({t:'you',id:p.id});this.roster();return;}
     if(!p.id)return;
     if(t==='s')this.cast({t:'s',id:p.id,s:n(m.s,-10,1e6),x:n(m.x,-50,50),y:n(m.y,-50,50),v:n(m.v,0,200),a:n(m.a,-1e4,1e4),r:n(m.r,-50,50),b:m.b?1:0,h:m.h?1:0},p);
     else if(t==='hit')this.cast({t:'hit',id:String(m.id).slice(0,24)},p);

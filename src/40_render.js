@@ -24,7 +24,7 @@ void main(){vec3 s=iB.xyz,p=aP*s,n=aN/max(s,vec3(1e-4));
  float fold=(iC.w>.5&&iC.w<1.5)?1.-uFold:1.;p.y*=fold;
  vec3 w=vec3(p.x*cy+p.z*sy,p.y,p.x*sy-p.z*cy);vN=vec3(n.x*cy+n.z*sy,n.y,n.x*sy-n.z*cy);
  vP=w+(iA.xyz-uO);vUV=aUV*(aM.x==1.&&s.y>4.?vec2(abs(aN.x)>.5?s.z:s.x,s.y):vec2(1));
- vM=vec4(aM.x==1.?iC.y:aM.x,aM.y,iC.z,iC.w);
+ vM=vec4(aM.x==1.?iC.y:iC.y>95.5&&(aM.x==${M.CROOF}.||aM.x==${M.RIM}.||aM.x==${M.CALI}.)?iC.y+(aM.x==${M.CROOF}.?1.:aM.x==${M.RIM}.?2.:3.):aM.x,aM.y,iC.z,iC.w);
  gl_Position=uVP*vec4(vP,1);if(fold<.02)gl_Position=vec4(2,2,2,1);}`,
 gndV:`#version 300 es
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aM;layout(location=3)in vec2 aUV;
@@ -92,7 +92,12 @@ void main(){
    }}
  float d=dot(N,uL),shade=min(smoothstep(-.12,.5,d),sh*.94+.06);
  if(m==M_GLASS){float r=smoothstep(.1,.9,N.y*.7+.3*vP.y);extra=.35*step(.55,fract((vP.x+vP.y*1.6+vP.z*.4)*.55))*step(.2,d);}
- if(m==M_TAIL&&vM.w>1.5)extra=1.;
+ if(m==M_TAIL&&vM.w<2.5)extra=1.;
+ // 车漆: 天空和地平线的分层反光
+ if(fract(vM.w)>.2&&m!=M_GLASS&&m!=M_BLACK&&m!=M_TIRE&&m!=M_HEAD&&m!=M_TAIL&&m!=M_PLATE){vec3 R=reflect(-V,N);float a=smoothstep(.30,.34,R.y)*(1.-smoothstep(.62,.66,R.y))*.38+smoothstep(.93,.95,dot(R,uL))*.9;extra=a*step(.1,sh);shade*=.8+.2*smoothstep(-.35,.25,N.y);}
+ if(m>=96&&fract(vM.w)<.2)shade*=.86+.14*smoothstep(-.35,.25,N.y);
+ // 车身轮廓光: 逆着光看时边缘亮一圈
+ if(m>=96)extra=max(extra,smoothstep(.62,.8,1.-abs(dot(N,V)))*smoothstep(-.1,.4,dot(-V,uL)+.35)*.55*step(.05,N.y));
  o0=vec4(float(m)/255.,shade,extra,fract(id)*.96+.03);o1=vec4(N*.5+.5,1);
 }`,
 quadV:`#version 300 es
@@ -102,7 +107,7 @@ precision highp float;in vec2 uv;out vec4 o;
 //Q
 uniform vec3 uR0,uR1,uR2;uniform vec2 uZ;
 uniform sampler2D u0,u1,uD,uPal;uniform mat4 uVP;uniform float uWet;uniform vec3 uEye,uFwd,uO,uCol,uGate;uniform vec2 uRes;
-uniform int uKeep;uniform float uPx,uT,uColR,uGateR,uScale,uBoil,uSpan,uWash;uniform vec4 T[24];
+uniform vec2 uCF;uniform vec4 uJet;uniform float uBeam,uPx,uT,uColR,uGateR,uScale,uBoil,uSpan,uWash;uniform vec4 T[24];
 ${MDEF}
 ${NOISE}
 float lz(float d){return uZ.y/(d*2.-1.+uZ.x);}
@@ -175,9 +180,10 @@ void main(){
  }
  // --- 彩色版本 ---
  float mott=fbm((pw.xz+uO.xz)*.21+pw.y*.3);
- float q=smoothstep(.36,.44,sh+.05*(mott-.5))*.72+smoothstep(.74,.82,sh)*.28;q=mix(q,1.,flat_*.35);
+ float sc=sh;if(!sky&&!fm&&flat_<.5&&neon<.5)sc*=1.-.5*smoothstep(.55,.63,vn((p0.xz+uO.xz)*.0234375+uT*vec2(.05,.03)));   // 云影
+ float q=smoothstep(.36,.44,sc+.05*(mott-.5))*.72+smoothstep(.74,.82,sc)*.28;q=mix(q,1.,flat_*.35);
  vec3 base=pal.rgb;vec3 cc=base*mix(T[t+4].rgb*1.05,vec3(1.06,1.04,1.),q);
- cc*=mix(1.,.93+.14*mott,1.-flat_*.5);cc=mix(cc,vec3(1),m0.b*(m==M_GLASS?.55:0.));
+ cc*=mix(1.,.93+.14*mott,1.-flat_*.5);cc=mix(cc,vec3(1),m0.b*(m==M_GLASS?.55:m==M_TAIL?0.:.6));
  float em=pal.a*(m==M_TAIL?(m0.b>.5?1.:.45):1.);cc=mix(cc,base*1.12,min(1.,em*1.6));
  // 湿路面: 沿反射方向在屏幕里步进, 取命中物体的颜色
  float rg=0.;
@@ -189,6 +195,10 @@ void main(){
   float fr=mix(.3,.85,pow(1.-clamp(dot(-ray,rn),0.,1.),2.))*smoothstep(.2,.6,fbm((p0.xz+uO.xz)*.13)+.25);cc=mix(cc,rc,fr*uWet);rg*=fr*.55;}
 #endif
 
+ // 车灯照路, 喷口把周围照亮
+ if(!sky&&dist<70.&&uSpan<30.){vec2 cq=p0.xz-uCol.xz;float cf=dot(cq,uCF),cs=abs(dot(cq,vec2(-uCF.y,uCF.x)));
+  float cw=1.+cf*.2,bm=uBeam*smoothstep(1.8,8.,cf)*exp(-max(cf-6.,0.)*.05)*(.55*(1.-smoothstep(cw*.9,cw,cs))+.45*(1.-smoothstep(cw*.5,cw*.6,cs)));if(m<96||dist>4.){cc=mix(cc,cc*1.45+vec3(.2,.17,.1),bm*(1.-em));rg=max(rg,bm*.1);}
+  float jd=length(vec3(cq+uCF*2.6,p0.y-uCol.y+.4).xzy);float jl=uJet.w*(1.-smoothstep(1.,6.5,jd));cc+=(base*.8+.1)*uJet.rgb*jl*jl*(m<96?.55:.12);}
  // 海面波光
  if(m==M_WATER&&flat_<.5){vec2 hv=normalize(ray.xz),sv=normalize(sun.xz);float al=max(dot(hv,sv),0.);float sp=vn(vec2((p0.x+uO.x)*1.1+uT*.7,(p0.z+uO.z)*1.1))*vn(vec2((p0.x+uO.x)*.7-uT*.5,(p0.z+uO.z)*2.1));float gl2=smoothstep(.42,.5,sp+pow(al,14.)*.24-.06)*(.25+.75*pow(al,5.));cc=mix(cc,vec3(1.,.98,.9),gl2);rg=max(rg,gl2*.5);}
  float fog=1.-exp(-pow(dist/T[t+2].w,1.7));if(fm)fog=m==M_CLOUD?.25:m==M_MTN2?.5:.28;if(uSpan>30.&&!fm)fog*=.35;
@@ -200,7 +210,7 @@ void main(){
  float glow=(sky?smoothstep(sr*1.02,sr*.9,ang)*.5:em)+line*neon*.42*np4.a+rg*(1.-line);
  // --- 线稿版本 ---
  float lum=dot(base,vec3(.3,.59,.11));float dark=dot(paper,vec3(.33))<.5?1.:0.;
- vec3 sk=cc;bool keep=m==M_PLUS||m==uKeep||m==M_DROP1||m==M_DROP2||m==M_DROP3||m==M_RED||m==M_TAIL||m==M_PAD||m==M_SPARK||(m==M_HEAD&&dist<4.);
+ vec3 sk=cc;bool keep=m==M_PLUS||m>=96||m==M_DROP1||m==M_DROP2||m==M_DROP3||m==M_RED||m==M_TAIL||m==M_PAD||m==M_SPARK||(m==M_HEAD&&dist<4.);
  if(col<.998){
  vec3 pc2=paper*(.985+.03*vn(fc/(2.2*S))+.02*vn(fc/(90.*S)));
  float hd=0.;vec2 hp=fc/S;
@@ -259,7 +269,7 @@ class Renderer{
     this.mk=P;this.noise=this.tex(gl.RGBA8,512,512,gl.LINEAR,noiseTex());for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);this.P={instD:P(SRC.instV,SRC.depF),gndD:P(SRC.gndV,SRC.depF),br:P(SRC.quadV,SRC.brF)};
     this.empty=gl.createVertexArray();this.mesh={};this.inst={};
     for(const k in MESH){const g=MESH[k]();this.mesh[k]=this.upload(g.v,g.i,true);this.inst[k]={a:new Float32Array(12*64),n:0};}
-    this.words=this.atlas();this.pal=this.tex(gl.RGBA8,64,8,gl.NEAREST,buildPalette());
+    this.words=this.atlas();this.pal=this.tex(gl.RGBA8,128,8,gl.NEAREST,buildPalette());
     const ei=gl.getExtension('WEBGL_debug_renderer_info');this.gpu=ei?gl.getParameter(ei.UNMASKED_RENDERER_WEBGL):'';
     // 集成显卡和手机从低档起步, 独显从高档起步; 之后按实测帧率自动调
     this.soft=/swiftshader|llvmpipe|basic render|software/i.test(this.gpu);this.weak=this.soft||/intel|uhd|iris|mali|adreno|powervr|apple gpu|radeon\(tm\) graphics|vega/i.test(this.gpu)&&!/arc|rtx|gtx/i.test(this.gpu);
@@ -294,6 +304,8 @@ class Renderer{
     const N=gl.NEAREST,Li=gl.LINEAR,R=gl.RGBA8,bw=Math.max(8,w>>2),bh=Math.max(8,h>>2);this.bw=bw;this.bh=bh;
     const t=this.t=[this.tex(R,w,h,N),this.tex(R,w,h,N),this.tex(gl.DEPTH_COMPONENT24,w,h,N),this.tex(R,w,h,Li),this.tex(R,bw,bh,Li),this.tex(R,bw,bh,Li)];
     this.f=[this.fbo([t[0],t[1]],t[2]),this.fbo([t[3]]),this.fbo([t[4]]),this.fbo([t[5]])];return true;}
+  // 把一位玩家的车漆写进调色板第 n 组
+  paint(n,s){const c=this.pc||(this.pc=[]);if(c[n]===s)return;c[n]=s;const gl=this.gl,d=new Uint8Array(4*8*4);for(let t=0;t<8;t++)for(let i=0;i<4;i++)d.set([...hex(paintC(s,i)),0],(t*4+i)*4);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.pal);gl.texSubImage2D(gl.TEXTURE_2D,0,PSLOT+n*4,0,4,8,gl.RGBA,gl.UNSIGNED_BYTE,d);}
   begin(){for(const k in this.inst)this.inst[k].n=this.inst[k].ns=0;}
   shadowMark(){for(const k in this.inst)this.inst[k].ns=this.inst[k].n;}      // 之后加入的物件不投影子
   add(k,x,y,z,yaw,sx,sy,sz,pitch,roll,mat,id,ex){const q=this.inst[k];if((q.n+1)*12>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;}const a=q.a;let o=q.n++*12;
@@ -315,7 +327,7 @@ class Renderer{
     const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindFramebuffer(gl.FRAMEBUFFER,this.f[1]);let u=this.bind(this.P.comp,[['u0',this.t[0]],['u1',this.t[1]],['uD',this.t[2]],['uPal',this.pal],['uN',this.noise]]);
     gl.uniform3fv(u.uR0,s.r0);gl.uniform3fv(u.uR1,s.r1);gl.uniform3fv(u.uR2,s.r2);gl.uniform2fv(u.uZ,s.z);gl.uniformMatrix4fv(u.uVP,false,s.vp);gl.uniform1f(u.uWet,s.wet);gl.uniform3fv(u.uEye,s.eye);gl.uniform3fv(u.uFwd,s.fwd);gl.uniform3fv(u.uO,[s.O[0]%4096,0,s.O[2]%4096]);gl.uniform3fv(u.uCol,s.col);gl.uniform3fv(u.uGate,s.gate);gl.uniform2f(u.uRes,this.w,this.h);
-    gl.uniform1f(u.uPx,2*Math.tan(s.fov/2)/this.h);gl.uniform1f(u.uT,s.time);gl.uniform1f(u.uColR,s.colR);gl.uniform1f(u.uGateR,s.gateR);gl.uniform1f(u.uScale,this.h/900);gl.uniform1f(u.uBoil,s.boil);gl.uniform1f(u.uSpan,s.dist);gl.uniform1f(u.uWash,s.wash);gl.uniform1i(u.uKeep,s.keep);gl.uniform4fv(u.T,s.themes);tri();
+    gl.uniform1f(u.uPx,2*Math.tan(s.fov/2)/this.h);gl.uniform1f(u.uT,s.time);gl.uniform1f(u.uColR,s.colR);gl.uniform1f(u.uGateR,s.gateR);gl.uniform1f(u.uScale,this.h/900);gl.uniform1f(u.uBoil,s.boil);gl.uniform1f(u.uSpan,s.dist);gl.uniform1f(u.uWash,s.wash);gl.uniform2fv(u.uCF,s.cf);gl.uniform4fv(u.uJet,s.jet);gl.uniform1f(u.uBeam,s.beam);gl.uniform4fv(u.T,s.themes);tri();
     gl.viewport(0,0,this.bw,this.bh);u=this.bind(this.P.br,[['uA',this.t[3]]]);gl.bindFramebuffer(gl.FRAMEBUFFER,this.f[2]);gl.uniform1f(u.uMode,0);gl.uniform2f(u.uD,1/this.bw,1/this.bh);tri();
     gl.uniform1f(u.uMode,1);for(let k=0;k<(this.tier<0?1:2);k++){const w=1+k*1.6;gl.bindTexture(gl.TEXTURE_2D,this.t[4]);gl.bindFramebuffer(gl.FRAMEBUFFER,this.f[3]);gl.uniform2f(u.uD,w/this.bw,0);tri();gl.bindTexture(gl.TEXTURE_2D,this.t[5]);gl.bindFramebuffer(gl.FRAMEBUFFER,this.f[2]);gl.uniform2f(u.uD,0,w/this.bh);tri();}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.W,this.H);u=this.bind(this.P.out,[['uA',this.t[3]],['uB',this.t[4]],['uN',this.noise]]);

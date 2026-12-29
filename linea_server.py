@@ -1,7 +1,7 @@
 """LINEA 同网络联机服务器。只用 Python 标准库。
 只提供 linea.html 这一个文件, 其余路径一律 404; 比赛数据只在内存里转发, 不落盘。
 用法: python linea_server.py [--local] [--port 8777] [--no-open]"""
-import base64, hashlib, json, os, socket, struct, sys, threading, time, webbrowser, random
+import base64, hashlib, json, os, re, socket, struct, sys, threading, time, webbrowser, random
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +26,7 @@ def lan_ips():
 
 
 class Player:
-    def __init__(self, sock): self.sock, self.id, self.name, self.color, self.car, self.out = sock, 0, '', 0, 0, threading.Lock()
+    def __init__(self, sock): self.sock, self.id, self.name, self.paint, self.car, self.out = sock, 0, '', '', 0, threading.Lock()
     def send(self, m):
         d = m if isinstance(m, bytes) else json.dumps(m, ensure_ascii=False).encode()
         h = bytes([0x81]) + (bytes([len(d)]) if len(d) < 126 else bytes([126]) + struct.pack('>H', len(d)))
@@ -44,7 +44,7 @@ def cast(m, skip=None):
 
 def roster():
     with lock:
-        ps = [{'id': p.id, 'name': p.name, 'color': p.color, 'car': p.car} for p in sorted(players.values(), key=lambda q: q.id)]
+        ps = [{'id': p.id, 'name': p.name, 'paint': p.paint, 'car': p.car} for p in sorted(players.values(), key=lambda q: q.id)]
         addr = [f'{i}:{PORT}' for i in lan_ips()] or [f'localhost:{PORT}']
         m = {'t': 'list', 'p': ps, 'busy': state['busy'], 'addr': addr}
     cast(m); cast({'t': 'opt', 'map': state['map'], 'len': state['len'], 'diff': state['diff']})
@@ -63,7 +63,9 @@ def handle(p, m):
             if len(players) >= MAXP: return False
             p.id = state['next']; state['next'] += 1
             p.name = ''.join(c for c in str(m.get('name', '')) if c.isprintable())[:10].strip() or f'车手{p.id}'
-            p.color, p.car = int(num(m.get('color', 0), 0, 7)), int(num(m.get('car', 0), 0, 5)); players[p.id] = p
+            p.paint = str(m.get('paint'))[:9]
+            if not re.fullmatch('[0-9a-j]{4}[01]', p.paint): p.paint = '024b0'
+            p.car = int(num(m.get('car', 0), 0, 5)); players[p.id] = p
         p.send({'t': 'you', 'id': p.id}); roster(); return True
     if not p.id: return True
     if t == 's':

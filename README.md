@@ -44,7 +44,8 @@ On a phone, steer with your left hand; hop, nitro and skill are on the right.
 ## What's inside
 
 - **8 maps joined into one lap**: Johor Bahru old street, Johor Strait, the coast, the map, tea hills, shadow play, the Causeway, neon city
-- **6 cars**: Honda City, Perodua Myvi, BMW M3, Toyota Supra, Tesla Model 3 and Mercedes G-Class, each with its own top speed, acceleration, handling and toughness
+- **6 cars, and each one accelerates differently**: Honda City RS (smooth), Perodua Myvi (quick off the line), BMW M3 (hard gear shifts and exhaust pops), Toyota GR Supra (turbo lag, then a surge), Tesla Roadster (instant cold-gas thrust, and a barrel roll when it hops) and Mercedes G-Class (slow to start, hard to stop)
+- **Your own paint**: choose the body, roof, rims and brake calipers separately from 20 colours, glossy or matte, or pick one of 10 ready-made schemes. Friends see your colours online
 - **6 skill packs**: ink splash, magnet, armour, rocket, slow time and full colour, unlocked by achievements
 - **28 achievements** and an album that records your laps, your best lap time and the maps you have fully coloured
 - **All music is synthesised live**: the old street plays the 24 Festive Drums, an art form born in Johor Bahru, and more drummers join as the colour fills in. The shadow play uses the folk song *Mo Li Hua* (Jasmine Flower)
@@ -99,7 +100,9 @@ node --test
 | File | What it does |
 |---|---|
 | `20_theme.js` | Colours and light for each map |
-| `30_mesh.js` | Models: cars, houses and so on |
+| `30_mesh.js` | Models: traffic, houses and so on |
+| `35_cars.js` | Tools for building detailed car bodies |
+| `36_garage.js` | The six playable cars and how each one accelerates |
 | `40_render.js` | WebGL2 renderer: outlines, paper grain, colouring |
 | `50_world.js` | Track and scenery |
 | `60_audio.js` | Music and sound effects |

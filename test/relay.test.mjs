@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const src=readFileSync(new URL('../src/74_online.js',import.meta.url),'utf8');
-const Relay=new Function(src.slice(src.indexOf('class Relay{'),src.indexOf('// 一条到对方的'))+'return Relay;')();
+const Relay=new Function('paintOf',src.slice(src.indexOf('class Relay{'),src.indexOf('// 一条到对方的'))+'return Relay;')(s=>/^[0-9a-j]{4}[01]$/.test(s)?s:'024b0');
 const room=n=>{const r=new Relay(),ps=[];for(let i=0;i<n;i++){const p={got:[],send(m){this.got.push(m);}};r.handle(p,{t:'hi',name:'P'+i});ps.push(p);}return{r,ps};};
 const has=(p,t)=>p.got.some(m=>m.t===t);
 
