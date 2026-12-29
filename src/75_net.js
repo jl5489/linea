@@ -5,11 +5,11 @@
 const CARMAT=['RED','BLUE','YELLOW','GREEN','CWHITE','NEON1','GREY','DROP3'];
 const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.search),id:0,list:[],peers:new Map(),fin:[],racing:false,opt:{map:0,len:3,diff:1},tags:new Map(),
   connect(name,color,car,code){if(this.ws){const o=this.ws;this.ws=null;o.close();}
-    if(!this.lan){const r=this.ws=new Room(code);r.onopen=()=>this.send({t:'hi',name,color,car});r.onmessage=m=>{if(this.ws===r)this.recv(m);};r.onclose=why=>this.lost(r,why);this.ui();return;}
+    if(!this.lan){const r=this.ws=new Room(code);r.onopen=()=>this.send({t:'hi',name,color,car});r.onmessage=m=>{if(this.ws===r)this.recv(m);};r.onclose=why=>this.lost(r,why);r.onslow=()=>this.ws===r&&this.ui('房主还没回应，请房主切回游戏页面…');this.ui();return;}
     const w=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
     w.onopen=()=>this.send({t:'hi',name,color,car});w.onclose=()=>this.lost(w,'连接断开了');
     w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}this.recv(m);};},
-  lost(w,why){if(this.ws!==w)return;this.ws=null;this.list=[];this.peers.clear();this.clearTags();if(this.racing&&this.G.mp&&!this.G.shown)this.G.say(why||'连接断开了','full');this.ui(why);},
+  lost(w,why){if(this.ws!==w)return;this.ws=null;if(!this.racing)this.list=[];this.peers.clear();this.clearTags();if(this.racing&&this.G.mp&&!this.G.shown)this.G.say(why||'连接断开了','full');this.ui(why);},
   send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(this.lan?JSON.stringify(m):m);},
   link(){return(location.protocol==='https:'?location.origin+location.pathname.replace(/linea\.html$/,''):SITE)+'?room='+this.ws.code;},
   host(){return this.list.length&&this.list[0].id===this.id;},
@@ -41,7 +41,7 @@ const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.
   order(){const G=this.G;return this.list.filter(q=>q.id===this.id||this.peers.has(q.id)||this.fin.some(f=>f.id===q.id)).map(q=>{const f=this.fin.find(f=>f.id===q.id);return{...q,f,s:q.id===this.id?G.P.s:(this.peers.get(q.id)||{s:0}).s};}).sort((a,b)=>a.f&&b.f?a.f.time-b.f.time:a.f?-1:b.f?1:b.s-a.s);},
   rank(){const o=this.order(),r=$('rank');r.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div');e.className='o'+(q.id===this.id?' me':'');e.textContent=(i+1)+'  '+q.name;return e;}));},
   showRank(){const o=this.order(),b=$('mpRows');b.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div'),n=document.createElement('span'),t=document.createElement('b');n.textContent=(i+1)+'  '+q.name;if(q.id===this.id)n.style.color='var(--red)';t.textContent=q.f?q.f.time.toFixed(2)+' 秒　'+NF.format(q.f.score):'还在跑';e.append(n,t);return e;}));
-    const i=o.findIndex(q=>q.id===this.id);if(this.G.mp&&!this.G.mp.cnt){this.G.mp.cnt=1;Prog.add('mp');if(i===0&&o.length>1)Prog.add('mpWin');Prog.save();}$('mpWhy').textContent=i===0?'第一名':'第 '+(i+1)+' 名';UI.show('mpres');Snd.mute();},
+    const i=o.findIndex(q=>q.id===this.id);if(this.G.mp&&!this.G.mp.cnt){this.G.mp.cnt=1;Prog.add('mp');if(this.ws&&i===0&&o.length>1)Prog.add('mpWin');Prog.save();}$('mpWhy').textContent=!this.ws?'跑完了，房间已断开':i===0?'第一名':'第 '+(i+1)+' 名';UI.show('mpres');Snd.mute();},
   ui(msg){if(!$('lobby'))return;const L=this.list,h=this.host(),j=!!this.ws;const wait=j&&!L.length;$('lbJoin').hidden=j;$('lbRoom').hidden=!j||wait;$('lbCodeL').hidden=this.lan;$('lbNew').hidden=this.lan;$('lbIn').textContent=this.lan?'进房间':'加入房间';$('lbShare').hidden=this.lan;$('lbHow').textContent=this.lan?'朋友打开这个网址：':'把链接发给朋友，点开就能进来：';$('lbMsg').textContent=msg||(this.busy&&!this.racing?'他们正在比赛，这局跑完就能加入':wait?'正在连接…':'');
     if(!j||wait)return;$('lbAddr').textContent=this.lan?'http://'+(this.addr||[location.host])[0]:this.link();$('lbCodeT').textContent=this.lan?'':'房间码 '+this.ws.code;
     $('lbList').replaceChildren(...L.map((q,i)=>{const e=document.createElement('div'),d=document.createElement('i'),n=document.createElement('span');d.style.background=(BASEPAL[CARMAT[q.color%8]]||'#888').split('*')[0];n.textContent=q.name+'　'+(GARAGE[q.car]||GARAGE[0]).name+(i?'':'（房主）')+(q.id===this.id?' ← 你':'');e.append(d,n);return e;}));

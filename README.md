@@ -1,108 +1,112 @@
 # LINEA 线外
 
-世界是一张没上色的线稿。开过去，把它画完。
+The world is an uncoloured line drawing. Drive through it and finish the picture.
 
-一款 3D 线稿赛车游戏：吃颜料，车子周围的世界就从铅笔线稿一点点变成彩色；开着开着，画面会压平成俯视地图，或者变成横版皮影。整个游戏是一个 HTML 文件，不用安装，单人玩不需要网络。
+A 3D line-art racing game. Pick up paint and the world around your car turns from pencil sketch to full colour. As you drive, the picture folds flat into a top-down map, or into a side-scrolling shadow play. The whole game is one HTML file: raw WebGL2, no dependencies, nothing to install.
 
-*LINEA is a 3D line-art racing game that fills with colour as you drive, folding into 2D along the way. One HTML file, raw WebGL2, no dependencies.*
+[![Trailer: a pencil-sketch old street fills with colour, then becomes a map, a shadow play and a neon city](docs/trailer.gif)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
 
-[![预告片：线稿老街变成彩色，再变成地图、皮影和霓虹](docs/trailer.gif)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
+**[▶ Play now](https://jl5489.github.io/linea/)**　·　[Watch the trailer with sound (21 s)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
 
-**[▶ 开始玩](https://jl5489.github.io/linea/)**　·　[看有声预告片（21 秒）](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
+The trailer is real footage from the game engine, with the colouring sped up and the HUD hidden. The in-game text is currently in Chinese.
 
-预告片全是游戏引擎的真实画面，上色速度调快了，也藏起了仪表。
+![Johor Bahru old street, half sketch and half colour](docs/old-street.jpg)
 
-![新山老街，线稿正在变成彩色](docs/old-street.jpg)
-
-| 霓虹 | 皮影（横版 2D） | 柔佛海峡 |
+| Neon city | Shadow play (2D side view) | Johor Strait |
 |---|---|---|
-| ![霓虹](docs/neon.jpg) | ![皮影](docs/shadow-play.jpg) | ![柔佛海峡](docs/strait.jpg) |
+| ![Neon city](docs/neon.jpg) | ![Shadow play](docs/shadow-play.jpg) | ![Johor Strait](docs/strait.jpg) |
 
-## 开始玩
+## How to play
 
-**直接玩**：打开 https://jl5489.github.io/linea/ ，电脑和手机的新版浏览器都可以。也可以下载 `linea.html`，离线单人玩。
+**Right away**: open https://jl5489.github.io/linea/ in any recent browser, on a computer or a phone. You can also download `linea.html` and play solo offline.
 
-**和朋友联机**（最多 8 人，不用在同一个地方）：
+**With friends** (up to 8 players, anywhere):
 
-1. 房主按「和朋友一起玩」→「开房间」
-2. 复制链接发给朋友，朋友点开再按「加入房间」
-3. 人到齐，房主按「开跑」
+1. The host clicks 和朋友一起玩 (Play with friends), then 开房间 (Open a room)
+2. Copy the link and send it. Friends open it and click 加入房间 (Join room)
+3. When everyone is in, the host clicks 开跑 (Start)
 
-房主的页面要一直开着，关掉房间就结束。双方的网络必须允许直接连接，部分手机流量或公司网络会连不上，换个 WiFi 再试。
+The host's page must stay open; closing it ends the room. If the host is on a phone and switches to a chat app to send the link, they should switch back to the game so friends can connect. The players' networks must allow direct connections. Some mobile data and office networks do not, so try another Wi-Fi if it fails.
 
-**没有外网，只在同一个 WiFi**：电脑装好 Python 3，下载整个仓库，双击 `和朋友一起玩.bat`，朋友用浏览器打开它显示的网址。
+**Same Wi-Fi, no internet**: install Python 3 on one computer, download this repository and double-click `和朋友一起玩.bat`. Friends open the address it shows in their browser.
 
-| 按键 | 作用 |
+| Key | Action |
 |---|---|
-| ← → | 转向，油门自动 |
-| 空格 | 跳，可以飞越或踩过别的车 |
-| Shift | 氮气 |
-| E | 技能 |
-| ↓ / X | 刹车 / 飘移 |
-| P / M | 暂停 / 静音 |
+| ← → | Steer (the throttle is automatic) |
+| Space | Hop over cars, or bounce on them |
+| Shift | Nitro |
+| E | Skill |
+| ↓ / X | Brake / drift |
+| P / M | Pause / mute |
 
-手机上左手按方向键，右手按跳、氮气、技能。
+On a phone, steer with your left hand; hop, nitro and skill are on the right.
 
-## 里面有什么
+## What's inside
 
-- **8 张地图连成一圈**：新山老街、柔佛海峡、海岸、地图、茶山、皮影、新柔长堤、霓虹
-- **6 款车**：Honda City、Perodua Myvi、BMW M3、Toyota Supra、Tesla Model 3、Mercedes G-Class，极速、加速、操控、耐撞各不相同
-- **6 个技能包**：泼墨、磁力、铁甲、火箭、时间、全彩，靠成就解锁
-- **28 个成就**和一本画册，记录跑了几圈、最快一圈多久、哪些地图涂满过
-- **音乐全部实时合成**：老街是起源于新山的二十四节令鼓，颜色越满，上场的鼓手越多；皮影是传统民歌《茉莉花》
+- **8 maps joined into one lap**: Johor Bahru old street, Johor Strait, the coast, the map, tea hills, shadow play, the Causeway, neon city
+- **6 cars**: Honda City, Perodua Myvi, BMW M3, Toyota Supra, Tesla Model 3 and Mercedes G-Class, each with its own top speed, acceleration, handling and toughness
+- **6 skill packs**: ink splash, magnet, armour, rocket, slow time and full colour, unlocked by achievements
+- **28 achievements** and an album that records your laps, your best lap time and the maps you have fully coloured
+- **All music is synthesised live**: the old street plays the 24 Festive Drums, an art form born in Johor Bahru, and more drummers join as the colour fills in. The shadow play uses the folk song *Mo Li Hua* (Jasmine Flower)
 
-## 评级标准
+## Grades
 
-每局结束会得到一个评级，由四项加减得出，结算页会列出每一项的得分。
+Every run ends with a grade. It adds up four things, and the result page shows each one.
 
-| 项目 | 分数 |
+| Item | Points |
 |---|---|
-| 跑完一圈 | +2.0 |
-| 平均上色 | 平均上色 × 2.2（全程全彩时 +2.2） |
-| 擦身超车 | 每次约 +0.02，45 次封顶，最多 +1.0 |
-| 撞车 | 每次 −0.12 |
+| Finish the lap | +2.0 |
+| Average colour | average colour × 2.2 (+2.2 if everything is in full colour) |
+| Near-miss overtakes | about +0.02 each, counted up to 45, at most +1.0 |
+| Crashes | −0.12 each |
 
-| 评级 | 总分 |
+| Grade | Total |
 |---|---|
-| 神作 | 超过 3.4 |
-| 杰作 | 超过 2.7 |
-| 佳作 | 超过 1.6 |
-| 习作 | 超过 0.8 |
-| 草稿 | 0.8 或以下 |
+| 神作 Masterwork | above 3.4 |
+| 杰作 Outstanding | above 2.7 |
+| 佳作 Fine work | above 1.6 |
+| 习作 Study | above 0.8 |
+| 草稿 Rough draft | 0.8 or less |
 
-例：跑完一圈，平均上色 62%，擦身 14 次，撞车 2 次，就是 2.0 + 1.36 + 0.31 − 0.24 = 3.44，神作。
+Example: a finished lap, 62% average colour, 14 near misses and 2 crashes gives 2.0 + 1.36 + 0.31 − 0.24 = 3.44, a Masterwork.
 
-![结算页](docs/result.jpg)
+![Result page](docs/result.jpg)
 
-## 卡的话
+## If it runs slowly
 
-按 P 打开暂停菜单，会显示帧数、画质和正在用的显卡。画质可以手动选「极速」。笔记本如果用的是集成显卡，可以在 Windows 设置 → 系统 → 屏幕 → 显示卡里，把浏览器设成「高性能」。
+Press P. The pause menu shows the frame rate, the picture quality and the graphics card in use. Set the quality to 极速 (Fastest). On a laptop that is using its integrated graphics, open Windows Settings → System → Display → Graphics and set your browser to High performance.
 
-## 联机与隐私
+## Online play and privacy
 
-- 没有账号，也没有我们自己的服务器。成绩和成就只存在你自己的浏览器里。
-- 配对时借用两个公共 MQTT 服务（EMQX、HiveMQ）和 Google、Cloudflare 的 STUN。配对消息用房间码加密。
-- 连上之后，数据在玩家之间直接传输并加密，所以同房间的人在技术上能看到彼此的 IP 地址。只把房间链接发给认识的人。
+- No accounts, and no server of our own. Scores and achievements stay in your browser.
+- Two public MQTT services (EMQX and HiveMQ) and the Google and Cloudflare STUN servers help players find each other. The pairing messages are encrypted with the room code.
+- After that, game data goes directly between players and is encrypted. This means people in the same room can technically see each other's IP address, so only send room links to people you know.
 
-## 改代码
+## Working on the code
 
-源码在 `src/`，按编号顺序拼成 `linea.html`：
+The source is in `src/`. The files are joined in number order into `linea.html`:
 
 ```
 python build.py
 ```
 
-| 文件 | 内容 |
-|---|---|
-| `20_theme.js` | 每张地图的配色和光线 |
-| `30_mesh.js` | 车、房子等模型 |
-| `40_render.js` | WebGL2 渲染：描边、纸纹、上色 |
-| `50_world.js` | 赛道和场景生成 |
-| `60_audio.js` | 音乐和音效 |
-| `65_prog.js` | 技能包和成就 |
-| `70_game.js` | 驾驶、车流、碰撞、难度 |
-| `74_online.js` | 跨网络联机：房间、配对、直连 |
-| `75_net.js` | 比赛同步（同 WiFi 的服务器是 `linea_server.py`） |
-| `80_ui.js` | 界面和评级 |
+Test the room rules (needs Node.js 18 or newer):
 
-车名只用来说明造型参考，本项目与各车厂无关。
+```
+node --test
+```
+
+| File | What it does |
+|---|---|
+| `20_theme.js` | Colours and light for each map |
+| `30_mesh.js` | Models: cars, houses and so on |
+| `40_render.js` | WebGL2 renderer: outlines, paper grain, colouring |
+| `50_world.js` | Track and scenery |
+| `60_audio.js` | Music and sound effects |
+| `65_prog.js` | Skill packs and achievements |
+| `70_game.js` | Driving, traffic, collisions, difficulty |
+| `74_online.js` | Online play: rooms, pairing, direct connections |
+| `75_net.js` | Race sync (the same-Wi-Fi server is `linea_server.py`) |
+| `80_ui.js` | Interface and grades |
+
+Car names only describe what the models are based on. This project is not connected with any car maker.

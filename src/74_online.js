@@ -70,7 +70,8 @@ class Link{
     this.ch.onopen=()=>{this.seen=performance.now();this.up=true;h.open();};this.ch.onclose=()=>this.close();
     this.ch.onmessage=this.fast.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>4096)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m||typeof m!=='object')return;this.seen=performance.now();
       if(m.t==='ping'){this.send({t:'pong',n:m.n});return;}if(m.t==='pong'){const r=performance.now()-m.n;if(r>=0&&r<5000)this.rtt=this.rtt?Math.min(r,this.rtt*.7+r*.3):r;return;}h.msg(m);};
-    this.iv=setInterval(()=>{if(performance.now()-this.seen>(this.up?15000:25000))this.close();else if(this.up)this.send({t:'ping',n:performance.now()});},2000);}
+    // 手机切到别的 App 时页面会冻结: 醒来先重新计时, 不要立刻当成断线
+    let last=performance.now();this.iv=setInterval(()=>{const t=performance.now();if(t-last>6000)this.seen=t;last=t;if(t-this.seen>(this.up?45000:65000))this.close();else if(this.up)this.send({t:'ping',n:performance.now()});},2000);}
   // 等候选地址收集完 (最多 2 秒), 一条消息带走全部
   async local(d){await this.pc.setLocalDescription(d);if(this.pc.iceGatheringState!=='complete')await new Promise(ok=>{const t=setTimeout(ok,2000);this.pc.addEventListener('icegatheringstatechange',()=>{if(this.pc.iceGatheringState==='complete'){clearTimeout(t);ok();}});});return this.pc.localDescription.toJSON();}
   async offer(){return this.local(await this.pc.createOffer());}
@@ -83,7 +84,8 @@ class Link{
 class Room{
   constructor(code){this.isHost=!code;this.code=code||newCode();this.readyState=0;this.links=new Map();this.me=newCode()+newCode();
     this.sg=new Signal(this.code,this.isHost?'host':this.me,m=>this.heard(m),()=>this.found());
-    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'找不到这个房间，检查房间码，或请房主重新开一个':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?12000:20000);}
+    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'房主没有回应。请房主切回游戏页面再试，或检查房间码':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?12000:60000);
+    if(!this.isHost)this.sl=setTimeout(()=>{if(!this.readyState&&this.online&&!this.answered)this.onslow();},6000);}
   found(){this.online=true;if(this.isHost){if(!this.relay)this.begin();}else this.dial();}
   begin(){const r=this.relay=new Relay(),self={send:m=>queueMicrotask(()=>this.readyState===1&&this.onmessage(m))};this.readyState=1;this.toHost=m=>r.handle(self,m);this.onopen();}
   async dial(){if(this.link||this.readyState)return;const l=this.link=new Link({open:()=>{this.readyState=1;clearInterval(this.rt);this.sg.close();this.toHost=m=>l.send(m);this.onopen();},msg:m=>this.onmessage(m),close:()=>this.end(this.readyState?'和房主的连接断开了':'连不上房主，两边的网络不允许直连，换个 WiFi 再试')});
@@ -96,6 +98,6 @@ class Room{
     try{l.sdp=await l.answer(m.sdp);}catch(e){l.close();return;}this.sg.send(m.src,{type:'answer',sdp:l.sdp});
   }catch(e){}}
   send(m){if(this.readyState===1)this.toHost(m);}
-  end(why){if(this.readyState===3)return;this.readyState=3;clearTimeout(this.to);clearInterval(this.rt);this.sg.close();for(const l of[...this.links.values()])l.close();if(this.link)this.link.close();this.onclose(why);}
+  end(why){if(this.readyState===3)return;this.readyState=3;clearTimeout(this.to);clearTimeout(this.sl);clearInterval(this.rt);this.sg.close();for(const l of[...this.links.values()])l.close();if(this.link)this.link.close();this.onclose(why);}
   close(){this.end('');}
 }

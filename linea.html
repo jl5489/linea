@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self' ws: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' ws: wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
 <title>LINEA 线外</title>
-<meta name="description" content="世界是一张没上色的线稿，开过去，把它画完。3D 线稿赛车，打开就能玩，也能和朋友联机。">
+<meta name="description" content="The world is an uncoloured line drawing. Drive through it and finish the picture. Free 3D racing game, play in your browser, solo or with friends.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jl5489.github.io/linea/">
+<meta property="og:title" content="LINEA 线外 · Drive the drawing to life">
+<meta property="og:description" content="The world is an uncoloured line drawing. Drive through it and finish the picture. Free 3D racing game, play in your browser, solo or with friends.">
+<meta property="og:image" content="https://jl5489.github.io/linea/docs/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 5C41 19 52 28 52 41a20 20 0 0 1-40 0C12 28 23 19 32 5Z' fill='%23e0262f' stroke='%232a2c33' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M22 42a10 10 0 0 0 9 10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="docs/icon.png">
 <style>
 :root{--ink:#2a2c33;--paper:#f7f3e8;--red:#e0262f;--kai:"STKaiti","KaiTi","Kaiti SC","FangSong",serif;--num:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;--ui:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1261,7 +1271,7 @@ class Game{
       else if(Math.abs(ds)<2.6&&Math.abs(dx)<1.9*sc){o.gone=1;P.v=Math.min(P.v+13,this.S(this.mode).b);P.nitro=Math.min(1,P.nitro+.22);Snd.fx('boost');this.shake=Math.max(this.shake,.25);if(!this.demo)this.say('加速','near');}}
     if(this.full&&this.color<.9)this.full=false;}
   gate(dt){const P=this.P,c=this.W.ch(P.s);
-    if(c>this.chapter){if(!this.demo){Prog.stamp(this.sid,'done');if(this.stat.crash===this.crash0)Prog.add('clean');this.crash0=this.stat.crash;Prog.save();}this.chapter=c;const i=this.sid;this.lap=Math.floor(c/NCH);this.gatePos=this.W.at(this.W.gates[c],0,0);this.themeA=this.themeB;this.themeB=i;this.wave=0;this.color*=.42;if(this.mp&&c>=this.mp.len&&this.phase==='run'){this.phase='over';this.overT=0;this.shown=false;Snd.fx('win');Net.send({t:'fin',time:this.raceT,score:Math.round(this.score)});return;}this.full=false;Snd.fx('gate');this.shake=Math.max(this.shake,.3);
+    if(c>this.chapter){if(!this.demo){Prog.stamp(this.sid,'done');if(this.stat.crash===this.crash0)Prog.add('clean');this.crash0=this.stat.crash;Prog.save();}this.chapter=c;const i=this.sid;this.lap=Math.floor(c/NCH);this.gatePos=this.W.at(this.W.gates[c],0,0);this.themeA=this.themeB;this.themeB=i;this.wave=0;this.color*=.42;if(this.mp&&c>=this.mp.len&&this.phase==='run'){this.phase='over';this.overT=0;this.shown=false;Snd.fx('win');{const f={t:'fin',time:this.raceT,score:Math.round(this.score)};if(Net.ws)Net.send(f);else Net.recv({...f,from:Net.id});}return;}this.full=false;Snd.fx('gate');this.shake=Math.max(this.shake,.3);
       
       if(!this.demo&&this.phase==='run'){if(c%NCH===0&&!this.mp){this.finish();return;}const S=this.S(CH[i].mode);this.clock=Math.min(60*this.D.time,this.clock+(CH[i].len/(S.v*.9)+1)*this.D.time);P.hp=Math.min(100,P.hp+[22,14,8][this.dif]);this.score+=500;UI.card(i);}}
     if(this.wave>=0){this.wave+=dt/2.3;if(this.wave>=1){this.wave=-1;this.themeA=this.themeB;}}}
@@ -1398,7 +1408,8 @@ class Link{
     this.ch.onopen=()=>{this.seen=performance.now();this.up=true;h.open();};this.ch.onclose=()=>this.close();
     this.ch.onmessage=this.fast.onmessage=e=>{if(typeof e.data!=='string'||e.data.length>4096)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m||typeof m!=='object')return;this.seen=performance.now();
       if(m.t==='ping'){this.send({t:'pong',n:m.n});return;}if(m.t==='pong'){const r=performance.now()-m.n;if(r>=0&&r<5000)this.rtt=this.rtt?Math.min(r,this.rtt*.7+r*.3):r;return;}h.msg(m);};
-    this.iv=setInterval(()=>{if(performance.now()-this.seen>(this.up?15000:25000))this.close();else if(this.up)this.send({t:'ping',n:performance.now()});},2000);}
+    // 手机切到别的 App 时页面会冻结: 醒来先重新计时, 不要立刻当成断线
+    let last=performance.now();this.iv=setInterval(()=>{const t=performance.now();if(t-last>6000)this.seen=t;last=t;if(t-this.seen>(this.up?45000:65000))this.close();else if(this.up)this.send({t:'ping',n:performance.now()});},2000);}
   // 等候选地址收集完 (最多 2 秒), 一条消息带走全部
   async local(d){await this.pc.setLocalDescription(d);if(this.pc.iceGatheringState!=='complete')await new Promise(ok=>{const t=setTimeout(ok,2000);this.pc.addEventListener('icegatheringstatechange',()=>{if(this.pc.iceGatheringState==='complete'){clearTimeout(t);ok();}});});return this.pc.localDescription.toJSON();}
   async offer(){return this.local(await this.pc.createOffer());}
@@ -1411,7 +1422,8 @@ class Link{
 class Room{
   constructor(code){this.isHost=!code;this.code=code||newCode();this.readyState=0;this.links=new Map();this.me=newCode()+newCode();
     this.sg=new Signal(this.code,this.isHost?'host':this.me,m=>this.heard(m),()=>this.found());
-    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'找不到这个房间，检查房间码，或请房主重新开一个':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?12000:20000);}
+    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'房主没有回应。请房主切回游戏页面再试，或检查房间码':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?12000:60000);
+    if(!this.isHost)this.sl=setTimeout(()=>{if(!this.readyState&&this.online&&!this.answered)this.onslow();},6000);}
   found(){this.online=true;if(this.isHost){if(!this.relay)this.begin();}else this.dial();}
   begin(){const r=this.relay=new Relay(),self={send:m=>queueMicrotask(()=>this.readyState===1&&this.onmessage(m))};this.readyState=1;this.toHost=m=>r.handle(self,m);this.onopen();}
   async dial(){if(this.link||this.readyState)return;const l=this.link=new Link({open:()=>{this.readyState=1;clearInterval(this.rt);this.sg.close();this.toHost=m=>l.send(m);this.onopen();},msg:m=>this.onmessage(m),close:()=>this.end(this.readyState?'和房主的连接断开了':'连不上房主，两边的网络不允许直连，换个 WiFi 再试')});
@@ -1424,7 +1436,7 @@ class Room{
     try{l.sdp=await l.answer(m.sdp);}catch(e){l.close();return;}this.sg.send(m.src,{type:'answer',sdp:l.sdp});
   }catch(e){}}
   send(m){if(this.readyState===1)this.toHost(m);}
-  end(why){if(this.readyState===3)return;this.readyState=3;clearTimeout(this.to);clearInterval(this.rt);this.sg.close();for(const l of[...this.links.values()])l.close();if(this.link)this.link.close();this.onclose(why);}
+  end(why){if(this.readyState===3)return;this.readyState=3;clearTimeout(this.to);clearTimeout(this.sl);clearInterval(this.rt);this.sg.close();for(const l of[...this.links.values()])l.close();if(this.link)this.link.close();this.onclose(why);}
   close(){this.end('');}
 }
 
@@ -1435,11 +1447,11 @@ class Room{
 const CARMAT=['RED','BLUE','YELLOW','GREEN','CWHITE','NEON1','GREY','DROP3'];
 const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.search),id:0,list:[],peers:new Map(),fin:[],racing:false,opt:{map:0,len:3,diff:1},tags:new Map(),
   connect(name,color,car,code){if(this.ws){const o=this.ws;this.ws=null;o.close();}
-    if(!this.lan){const r=this.ws=new Room(code);r.onopen=()=>this.send({t:'hi',name,color,car});r.onmessage=m=>{if(this.ws===r)this.recv(m);};r.onclose=why=>this.lost(r,why);this.ui();return;}
+    if(!this.lan){const r=this.ws=new Room(code);r.onopen=()=>this.send({t:'hi',name,color,car});r.onmessage=m=>{if(this.ws===r)this.recv(m);};r.onclose=why=>this.lost(r,why);r.onslow=()=>this.ws===r&&this.ui('房主还没回应，请房主切回游戏页面…');this.ui();return;}
     const w=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
     w.onopen=()=>this.send({t:'hi',name,color,car});w.onclose=()=>this.lost(w,'连接断开了');
     w.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}this.recv(m);};},
-  lost(w,why){if(this.ws!==w)return;this.ws=null;this.list=[];this.peers.clear();this.clearTags();if(this.racing&&this.G.mp&&!this.G.shown)this.G.say(why||'连接断开了','full');this.ui(why);},
+  lost(w,why){if(this.ws!==w)return;this.ws=null;if(!this.racing)this.list=[];this.peers.clear();this.clearTags();if(this.racing&&this.G.mp&&!this.G.shown)this.G.say(why||'连接断开了','full');this.ui(why);},
   send(m){if(this.ws&&this.ws.readyState===1)this.ws.send(this.lan?JSON.stringify(m):m);},
   link(){return(location.protocol==='https:'?location.origin+location.pathname.replace(/linea\.html$/,''):SITE)+'?room='+this.ws.code;},
   host(){return this.list.length&&this.list[0].id===this.id;},
@@ -1471,7 +1483,7 @@ const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.
   order(){const G=this.G;return this.list.filter(q=>q.id===this.id||this.peers.has(q.id)||this.fin.some(f=>f.id===q.id)).map(q=>{const f=this.fin.find(f=>f.id===q.id);return{...q,f,s:q.id===this.id?G.P.s:(this.peers.get(q.id)||{s:0}).s};}).sort((a,b)=>a.f&&b.f?a.f.time-b.f.time:a.f?-1:b.f?1:b.s-a.s);},
   rank(){const o=this.order(),r=$('rank');r.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div');e.className='o'+(q.id===this.id?' me':'');e.textContent=(i+1)+'  '+q.name;return e;}));},
   showRank(){const o=this.order(),b=$('mpRows');b.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div'),n=document.createElement('span'),t=document.createElement('b');n.textContent=(i+1)+'  '+q.name;if(q.id===this.id)n.style.color='var(--red)';t.textContent=q.f?q.f.time.toFixed(2)+' 秒　'+NF.format(q.f.score):'还在跑';e.append(n,t);return e;}));
-    const i=o.findIndex(q=>q.id===this.id);if(this.G.mp&&!this.G.mp.cnt){this.G.mp.cnt=1;Prog.add('mp');if(i===0&&o.length>1)Prog.add('mpWin');Prog.save();}$('mpWhy').textContent=i===0?'第一名':'第 '+(i+1)+' 名';UI.show('mpres');Snd.mute();},
+    const i=o.findIndex(q=>q.id===this.id);if(this.G.mp&&!this.G.mp.cnt){this.G.mp.cnt=1;Prog.add('mp');if(this.ws&&i===0&&o.length>1)Prog.add('mpWin');Prog.save();}$('mpWhy').textContent=!this.ws?'跑完了，房间已断开':i===0?'第一名':'第 '+(i+1)+' 名';UI.show('mpres');Snd.mute();},
   ui(msg){if(!$('lobby'))return;const L=this.list,h=this.host(),j=!!this.ws;const wait=j&&!L.length;$('lbJoin').hidden=j;$('lbRoom').hidden=!j||wait;$('lbCodeL').hidden=this.lan;$('lbNew').hidden=this.lan;$('lbIn').textContent=this.lan?'进房间':'加入房间';$('lbShare').hidden=this.lan;$('lbHow').textContent=this.lan?'朋友打开这个网址：':'把链接发给朋友，点开就能进来：';$('lbMsg').textContent=msg||(this.busy&&!this.racing?'他们正在比赛，这局跑完就能加入':wait?'正在连接…':'');
     if(!j||wait)return;$('lbAddr').textContent=this.lan?'http://'+(this.addr||[location.host])[0]:this.link();$('lbCodeT').textContent=this.lan?'':'房间码 '+this.ws.code;
     $('lbList').replaceChildren(...L.map((q,i)=>{const e=document.createElement('div'),d=document.createElement('i'),n=document.createElement('span');d.style.background=(BASEPAL[CARMAT[q.color%8]]||'#888').split('*')[0];n.textContent=q.name+'　'+(GARAGE[q.car]||GARAGE[0]).name+(i?'':'（房主）')+(q.id===this.id?' ← 你':'');e.append(d,n);return e;}));
@@ -1543,7 +1555,7 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
   $('lbCopy').onclick=async()=>{const u=Net.link();try{if(TOUCH&&navigator.share)await navigator.share({title:'LINEA',url:u});else{await navigator.clipboard.writeText(u);$('lbCopy').textContent='复制好了';setTimeout(()=>$('lbCopy').textContent='复制链接',1600);}}catch(e){if(e.name!=='AbortError'){getSelection().selectAllChildren($('lbAddr'));Net.ui('请手动复制上面的链接');}}};const opt=()=>Net.send({t:'opt',map:+$('lbMap').value,len:+$('lbLen').value,diff:+$('lbDif').value});$('lbMap').onchange=$('lbLen').onchange=$('lbDif').onchange=opt;$('lbGo').onclick=()=>Net.send({t:'go'});
   Net.begin=m=>{audio();const me=Net.me();G.W.base=m.map;G.paused=false;G.reset(false,{seed:m.seed,len:m.len,diff:m.diff,t0:performance.now()+3000-(m.lag||0)});const i=Net.list.findIndex(q=>q.id===Net.id);G.P.x=LANES[i%4];G.camX=G.P.x;G.P.s=START-(i>>2)*8;G.phase='count';G.cd=3.001-(m.lag||0)/1000;G.shown=false;Snd.playing=true;Snd.step=0;UI.show(null);UI.big(3);Snd.fx('count');Net.rank();};
   addEventListener('pagehide',()=>{if(Net.ws)Net.ws.close();});
-  const back=()=>{Net.racing=false;Net.clearTags();G.shown=false;G.phase='title';G.reset(true);lobby();};$('mpBack').onclick=back;const rm=roomCode((/[?&]room=[^&#]+/i.exec(location.search)||[''])[0]);if(rm&&!Net.lan)$('lbCode').value=rm;if(rm||Net.lan&&location.search.includes('mp'))lobby();
+  const back=()=>{Net.racing=false;if(!Net.ws)Net.list=[];Net.clearTags();G.shown=false;G.phase='title';G.reset(true);lobby();};$('mpBack').onclick=back;const rm=roomCode((/[?&]room=[^&#]+/i.exec(location.search)||[''])[0]);if(rm&&!Net.lan)$('lbCode').value=rm;if(rm||Net.lan&&location.search.includes('mp'))lobby();
   $('r2').onclick=()=>{UI.show(null);G.continueLap();};
   const vol=()=>{Snd.vol={music:muted?0:+$('vm').value,sfx:muted?0:+$('vs').value};Snd.setVol();if(!muted)store.set('vol',Snd.vol);sndUI();};
   const sndUI=()=>{const on=Snd.ac&&Snd.ac.state!=='closed'&&!muted&&Snd.vol.music+Snd.vol.sfx>0;$('btnS').textContent=on?'声音 开':'声音 关';$('btnS').setAttribute('aria-pressed',!!on);};
