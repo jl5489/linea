@@ -10,6 +10,7 @@ const EN={
   // 驾驶中
   '上色':'Colour','全彩 ×2':'Full colour ×2','车况':'Car','空':'Empty','跳':'Hop','技能':'Skill','暂停':'Pause','左转':'Steer left','右转':'Steer right','声音 开':'Sound on','声音 关':'Sound off',
   '吃颜料，给世界上色':'Pick up paint to colour the world','世界压平成地图':'The world folds into a map','点「跳」，空中再点跳更高':'Tap Hop, tap again in the air to go higher','空格跳，空中再按跳更高':'Space to hop, press again in the air to go higher','最后一张！':'Last one!',
+  '近路':'Shortcut','车多，要钻':'more traffic','大路':'Main road','车少，好开':'less traffic','观战':'Watch','继续观战':'Keep watching','看名次':'Standings','上一位':'Previous player','下一位':'Next player','车辆报废':'Car wrecked','正在看':'Watching','还有人在跑，名次会自动更新。':'Some players are still racing. This list updates by itself.',
   '护盾挡住':'Shield blocked it','报废, 2 秒后重来':'Wrecked, back in 2 seconds','走!':'GO!','时间到':'Time is up','车辆报废':'Car wrecked','车况 +30':'Car +30','技能充能 +50%':'Skill charge +50%','全彩!  得分 ×2':'Full colour!  Score ×2','加速':'Boost','完成!':'Done!',
   // 暂停
   '音乐':'Music','音效':'Effects','画质':'Quality','自动':'Auto','极速':'Fastest','流畅':'Smooth','清晰':'Sharp','华丽':'Best','继续':'Resume','重新开始':'Restart','回标题':'Main menu',
@@ -36,9 +37,9 @@ const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 // [句型, 英文]。英文里的 $1 会先翻译一次
 const ENR=[[/^车库：(.+)$/,'Garage: $1'],[/^成就 (\d.*)$/,'Achievements $1'],[/^成就　(.+)$/,'Achievement: $1'],[/^技能包：(.+)$/,'Skill: $1'],[/^已跑完 (\d+) 圈$/,(m,a)=>a+(a==1?' lap':' laps')+' finished'],
   [/^第 (\d+) 圈　(.+)$/,'Lap $1 · $2'],[/^第 (\d+) \/ (\d+) 张$/,'Map $1 / $2'],[/^第 (\d+ \/ \d+) 张　(.+)$/,'$1 · $2'],[/^最后一张！(.+)$/,'Last one! $1'],[/^(\d+) 挡$/,'Gear $1'],[/^(.+) (\d+)s$/,'$1 $2s'],
-  [/^(.+) 充满，点技能$/,'$1 ready, tap Skill'],[/^(.+) 充满，按 E$/,'$1 ready, press E'],[/^(.+) 泼了你一脸墨$/,'$1 splashed you with ink'],[/^踩!\s+\+(\d+)$/,'Bounce! +$1'],[/^飞跃 \+(\d+)$/,'Flyover +$1'],[/^擦身 \+(\d+)$/,'Near miss +$1'],[/^(.+) 到终点了$/,'$1 finished'],
+  [/^(.+) 充满，点技能$/,'$1 ready, tap Skill'],[/^(.+) 充满，按 E$/,'$1 ready, press E'],[/^(.+) 泼了你一脸墨$/,(m,a)=>a+' splashed you with ink'],[/^(.+) 的车报废了$/,(m,a)=>a+' is out'],[/^踩!\s+\+(\d+)$/,'Bounce! +$1'],[/^飞跃 \+(\d+)$/,'Flyover +$1'],[/^擦身 \+(\d+)$/,'Near miss +$1'],[/^(.+) 到终点了$/,(m,a)=>a+' finished'],
   [/^刚才约 (\d+) 帧\/秒，画质「(.+)」，显卡 (.+)$/,'About $1 frames per second, quality: $2, graphics: $3'],[/^未知$/,'unknown'],
-  [/^房间码 (.+)$/,'Room code $1'],[/^(\d+) 张地图$/,(m,a)=>a+(a==1?' map':' maps')],[/^第 (\d+) 名$/,(m,a)=>nth(+a)+' place'],[/^(.+?)　(.+?)(（房主）)?( ← 你)$/,(m,a,b,h)=>tr(a)+'  '+b+(h?' (host)':'')+' ← you'],[/^(.+?)　(.+?)（房主）$/,(m,a,b)=>tr(a)+'  '+b+' (host)'],[/^(\d+)  (.+)$/,'$1  $2'],[/^([\d.]+) 秒　(.+)$/,'$1 s  $2'],[/^车手(\d+)(.*)$/,'Driver $1$2'],[/^朋友$/,'Friend'],
+  [/^房间码 (.+)$/,'Room code $1'],[/^(\d+) 张地图$/,(m,a)=>a+(a==1?' map':' maps')],[/^第 (\d+) 名$/,(m,a)=>nth(+a)+' place'],[/^(.+?)（房主）( ← 你)?$/,(m,b,y)=>b+' (host)'+(y?' ← you':'')],[/^(.+?) ← 你$/,(m,b)=>b+' ← you'],[/^暂时(第 \d+ 名)$/,(m,a)=>tr(a)+' so far'],[/^冠军 (\d+) 次$/,(m,a)=>a==1?'1 win':a+' wins'],[/^报废　(.+)$/,'Out at $1'],[/^还在跑　(.+)$/,'Racing, $1'],[/^([\d.]+) 秒$/,'$1 s'],[/^([\d,]+) 分$/,'$1 pts'],[/^(.+)　难度 (\d+)$/,'$1 · level $2'],[/^([\d.]+) 秒　(.+)$/,'$1 s  $2'],[/^车手(\d+)(.*)$/,'Driver $1$2'],[/^朋友$/,'Friend'],
   [/^(车身|车顶|轮圈|卡钳) (.+)$/,'$1: $2'],[/^E　(.+?)：(.+)$/,'E  $1: $2'],[/^被动　(.+)$/,'Always on: $1'],[/^未解锁：(.+)（(.+)）$/,'Locked: $1 ($2)'],[/^奖励 (.+)$/,'Reward: $1'],[/^解锁 (.+)！回标题换上$/,'Unlocked: $1! Switch to it on the main menu'],
   [/^整张地图跑完 (\d+) 圈(?:，最快一圈：(.+))?$/,(m,a,b)=>`Full laps finished: ${a}`+(b?'. Best lap: '+b.split('，').map(q=>q.replace(/^\S+/,tr)).join(', '):'')],[/^超过 ([\d.]+)$/,'above $1'],
   [/^累计 (\d+) 滴颜料$/,'Pick up $1 drops of paint'],[/^累计开 (\d+) 公里$/,'Drive $1 km in total'],[/^擦身而过 (\d+) 次$/,'$1 near misses'],[/^涂满 (\d+) 次$/,'Fill the world $1 times'],[/^踩 (\d+) 台车$/,'Bounce on $1 cars'],[/^跑完 (\d+) 圈$/,'Finish $1 laps'],
@@ -48,8 +49,10 @@ const ENR=[[/^车库：(.+)$/,'Garage: $1'],[/^成就 (\d.*)$/,'Achievements $1'
 const HAN=/[\u3400-\u9fff\u3000-\u3002]/;
 function tr(s){if(LANG==='zh'||!HAN.test(s))return s;const k=s.trim();let e=EN[k];if(e===undefined)for(const[r,o]of ENR){const m=r.exec(k);if(m){e=typeof o==='function'?o(...m):o.replace(/\$(\d)/g,(_,i)=>tr(m[i]||''));break;}}
   return e===undefined?s:s.slice(0,s.length-s.trimStart().length).replace(/\u3000/g,'  ')+e+s.slice(s.trimEnd().length).replace(/\u3000/g,'   ');}
+// 玩家的名字原样显示, 只有系统起的名字才翻译。显示名字的元素都带 translate=no
+const nm=n=>LANG==='zh'?n:n==='朋友'?'Friend':n.replace(/^车手(\d+)$/,'Driver $1');
 document.documentElement.lang=LANG==='zh'?'zh-Hans':'en';
 if(LANG!=='zh'){document.title='LINEA';const AT=['aria-label','title','placeholder'];
-  const text=n=>{const v=tr(n.data);if(v!==n.data)n.data=v;},attr=(e,a)=>{const o=e.getAttribute(a);if(o){const v=tr(o);if(v!==o)e.setAttribute(a,v);}},
-    walk=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1||n.tagName==='SCRIPT')return;for(const a of AT)attr(n,a);for(const c of n.childNodes)walk(c);};
+  const text=n=>{if(n.parentElement&&n.parentElement.closest('[translate=no]'))return;const v=tr(n.data);if(v!==n.data)n.data=v;},attr=(e,a)=>{const o=e.getAttribute(a);if(o){const v=tr(o);if(v!==o)e.setAttribute(a,v);}},
+    walk=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1||n.tagName==='SCRIPT'||n.translate===false)return;for(const a of AT)attr(n,a);for(const c of n.childNodes)walk(c);};
   walk(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='characterData')text(m.target);else if(m.type==='attributes')attr(m.target,m.attributeName);else m.addedNodes.forEach(walk);}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});}

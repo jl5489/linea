@@ -6,7 +6,7 @@ A 3D line-art racing game. Pick up paint and the world around your car turns fro
 
 [![Trailer: a pencil-sketch old street fills with colour, then becomes a map, a shadow play and a neon city](docs/trailer.gif)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
 
-**[▶ Play now](https://jl5489.github.io/linea/)**　·　[Watch the trailer with sound (23 s)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
+**[▶ Play now](https://jl5489.github.io/linea/)**　·　[Watch the trailer with sound (25 s)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
 
 The trailer is real footage from the game engine, with the colouring sped up and the HUD hidden. The game is in English and Chinese: it follows your browser's language, and a button on the main menu switches it.
 
@@ -43,12 +43,16 @@ On a phone, steer with your left hand; hop, nitro and skill are on the right.
 
 ## What's inside
 
-- **8 maps joined into one lap**: Johor Bahru old street, Johor Strait, the coast, the map, tea hills, shadow play, the Causeway, neon city
+- **8 maps joined into one lap**: Johor Bahru old street, Johor Strait, the coast, the map, tea hills, shadow play, the Causeway, neon city. The scenery is drawn from local sights: five-foot-way shophouses and the red corner house of Jalan Tan Hiok Nee, kampung houses on stilts, kelong fishing platforms, rain trees, and the RTS Link viaduct
 - **6 cars, and each one accelerates differently**: Honda City RS (smooth), Perodua Myvi (quick off the line), BMW M3 (hard gear shifts and exhaust pops), Toyota GR Supra (turbo lag, then a surge), Tesla Roadster (instant cold-gas thrust, and a barrel roll when it hops) and Mercedes G-Class (slow to start, hard to stop)
 - **Your own paint**: choose the body, roof, rims and brake calipers separately from 20 colours, glossy or matte, or pick one of 10 ready-made schemes. Friends see your colours online
 - **6 skill packs**: ink splash, magnet, armour, rocket, slow time and full colour, unlocked by achievements
 - **28 achievements** and an album that records your laps, your best lap time and the maps you have fully coloured
 - **All music is synthesised live**: the old street plays the 24 Festive Drums, an art form born in Johor Bahru, and more drummers join as the colour fills in. The shadow play uses the folk song *Mo Li Hua* (Jasmine Flower)
+
+- **It keeps getting harder**: with every map the traffic gets faster and closer together, more cars change lanes (they signal first), corners tighten and potholes appear. There is no last level, and there is always a way through
+- **Forks**: the road sometimes splits. The shortcut is a little shorter and has more paint but more traffic; the main road is calmer
+- **Racing friends**: if your car is wrecked you can watch the others and switch between them. The podium shows who came first, second and third
 
 ## Grades
 
@@ -102,6 +106,7 @@ node --test
 | `12_lang.js` | English text for the interface (the code itself is written in Chinese) |
 | `20_theme.js` | Colours and light for each map |
 | `30_mesh.js` | Models: traffic, houses and so on |
+| `31_scenery.js` | Trees, shophouses, kampung houses, road signs |
 | `35_cars.js` | Tools for building detailed car bodies |
 | `36_garage.js` | The six playable cars and how each one accelerates |
 | `40_render.js` | WebGL2 renderer: outlines, paper grain, colouring |

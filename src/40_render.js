@@ -72,9 +72,11 @@ void main(){
      else if(x>0.||ax<12.5){m=M_GROUND2;vec2 c=vUV/vec2(2.4);if(fw.y<.15&&mod(floor(c.x)+floor(c.y),2.)<1.)id=.63;}
      else if(vn(vUV*.06)>.62)m=M_LEAF2;}
    else if(st==4){m=x<-26.?M_GROUND2:M_GROUND;id=x<-26.?.7:.6;}
-   else{m=ax<16.?M_SHOULDER:M_GROUND;vec2 c=vUV/vec2(6.,8.);if(ax>16.&&fw.y<1.){vec2 q=abs(fract(c)-.5);if(max(q.x,q.y)>.485)m=M_GROUND2;}}
+   else{m=ax<16.?M_SHOULDER:M_GROUND;vec2 c=vUV/vec2(6.,8.);if(ax>16.&&fw.y<1.){vec2 q=abs(fract(c)-.5);if(max(q.x,q.y)>.485)m=M_GROUND2;}
+     // 人行道上的光带: 沿路流动的脉冲
+     if(abs(ax-11.6)<max(.09,fw.x*.6))m=fract(s/36.-uT*.55)<.3?M_NEON2:M_GROUND2;if(abs(ax-14.6)<max(.07,fw.x*.6))m=fract(s/52.+uT*.4)<.2?M_NEON1:M_GROUND2;}
   }
- }else if(m==M_TXV||m==M_TXH){float k=floor(vM.z+.5);vec2 q=m==M_TXV?(vec2(mod(k,8.),floor(k/8.))+vUV)*vec2(.125,.25):(vec2(mod(k,2.),floor(k/2.))+vUV)*vec2(.5,.125)+vec2(0,.5);
+ }else if(m==M_TXV||m==M_TXH){float k=floor(vM.z+.5);vec2 q=m==M_TXV?(vec2(mod(k,8.),floor(k/8.))+vUV)*vec2(.125,.125):(vec2(mod(k,2.),floor(k/2.))+vUV)*vec2(.5,.0625)+vec2(0,.25);
   bool on=texture(uTx,q).a>.5;float c=mod(k,3.);m=on?M_SIGN2:c<.5?M_GATE:c<1.5?M_SIGN:M_BLUE;id=.4;
  }else if(vM.w>2.5&&vM.w<3.5&&abs(N.y)<.5&&m!=M_ROOF){
   // 程序化窗格: 不同的窗 = 不同的部件号, 描边会自动勾出来
@@ -82,6 +84,9 @@ void main(){
   float r=h21(q+vM.z*7.);
   if(f.x>.2&&f.x<.8&&f.y>.26&&f.y<.8&&vUV.y>1.){m=r>.58?M_WINLIT:M_WINDOW;if(vis>.3)id+=.31+r*.2;}
  }
+
+ // 叶丛: 近处用噪声分出深浅两层叶子, 描边会顺着勾出叶形
+ if((m==M_LEAF||m==M_LEAF2)&&uGround<.5){vec3 w=vP+uO;float q=vn(w.xz*1.9+w.y*vec2(1.3,-1.7));if(q>.6&&length(vP-uEye)<75.){m=m==M_LEAF?M_LEAF2:M_LEAF;id+=.21;}}
  float sh=1.;{vec4 l=uLVP*vec4(vP+N*.05,1);vec3 q=l.xyz*.5+.5;if(all(greaterThan(q,vec3(.01)))&&all(lessThan(q,vec3(.99)))){float a=0.;vec2 t=vec2(.0005);
    
 #if Q<1
@@ -257,7 +262,7 @@ void main(){vec2 p=1./uR;vec2 q=uv+(vec2(vn(vec2(uT*40.,1.)),vn(vec2(uT*40.,9.))
  o=vec4(c,1);}`};
 
 const WORDV=['咖啡','面包','茶室','药行','布庄','理发','洗衣','金饰','香料','杂货','裁缝','书局','甜品','肉骨茶','酒家','旅社'];
-const WORDH=['陈旭年文化街','JALAN TAN HIOK NEE','JALAN DHOBY','JALAN TRUS','KOPITIAM','柔佛古庙','WOODLANDS  1 KM','JOHOR BAHRU'];
+const WORDH=['陈旭年文化街','JALAN TAN HIOK NEE','JALAN DHOBY','JALAN TRUS','KOPITIAM','柔佛古庙','WOODLANDS  1 KM','JOHOR BAHRU','↖ PINTAS 0.8 KM','1928','RTS LINK','PINTAS 0.8 KM ↗','PASAR MALAM','TEH TARIK','↖ UTAMA 0.9 KM','JB SENTRAL','24 JAM','UTAMA 0.9 KM ↗','LADANG TEH','LINEA // 2050','柔佛新山','CHENDOL','IKAN BAKAR','KEDAI KOPI'];
 class Renderer{
   constructor(cv){
     const gl=this.gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
@@ -268,7 +273,7 @@ class Renderer{
       const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k.replace('[0]','')]=gl.getUniformLocation(p,k);}return{p,u};};
     this.mk=P;this.noise=this.tex(gl.RGBA8,512,512,gl.LINEAR,noiseTex());for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);this.P={instD:P(SRC.instV,SRC.depF),gndD:P(SRC.gndV,SRC.depF),br:P(SRC.quadV,SRC.brF)};
     this.empty=gl.createVertexArray();this.mesh={};this.inst={};
-    for(const k in MESH){const g=MESH[k]();this.mesh[k]=this.upload(g.v,g.i,true);this.inst[k]={a:new Float32Array(12*64),n:0};}
+    for(const k in MESH)if(!/^[nw]_/.test(k))this.make(k);   // 车库的车造起来慢, 用到哪台才造哪台
     this.words=this.atlas();this.pal=this.tex(gl.RGBA8,128,8,gl.NEAREST,buildPalette());
     const ei=gl.getExtension('WEBGL_debug_renderer_info');this.gpu=ei?gl.getParameter(ei.UNMASKED_RENDERER_WEBGL):'';
     // 集成显卡和手机从低档起步, 独显从高档起步; 之后按实测帧率自动调
@@ -278,11 +283,11 @@ class Renderer{
   // -1 极速 / 0 流畅 / 1 清晰 / 2 华丽。极速与流畅共用着色器, 切换时不用现场编译
   setTier(q){const gl=this.gl,sq=Math.max(0,q);this.tier=q;const d=x=>x.replace('//Q','#define Q '+sq);const c=this.progs[sq]||(this.progs[sq]={inst:this.mk(SRC.instV,d(SRC.geoF)),gnd:this.mk(SRC.gndV,d(SRC.geoF)),comp:this.mk(SRC.quadV,d(SRC.compF)),out:this.mk(SRC.quadV,d(SRC.outF))});Object.assign(this.P,c);
     const z=[768,1024,1536,2048][q+1];if(z!==this.shZ){this.shZ=z;if(this.sh){gl.deleteTexture(this.sh);gl.deleteFramebuffer(this.fSh);}this.sh=this.tex(gl.DEPTH_COMPONENT24,z,z,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);this.fSh=this.fbo([],this.sh);}
-    this.maxPx=[.5e6,.75e6,1.9e6,3.3e6][q+1];this.scale=[1,1,1,1.25][q+1];}
+    this.maxPx=[.46e6,.68e6,1.9e6,3.3e6][q+1];this.scale=[1,1,1,1.25][q+1];}
   tex(f,w,h,flt,data){const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);if(data)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
     for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t;}
   // 街招字库: 用系统字体画进一张贴图
-  atlas(){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+  atlas(){const c=document.createElement('canvas');c.width=1024;c.height=2048;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
     WORDV.forEach((w,i)=>{const X=i%8*128+64,Y=(i>>3)*256;[...w].forEach((q,k)=>{x.font=`700 ${w.length>2?78:104}px "KaiTi","STKaiti","Microsoft YaHei",serif`;x.fillText(q,X,Y+256*(k+.5)/w.length);});});
     WORDH.forEach((w,i)=>{let z=92;const f=()=>x.font=`700 ${z}px "KaiTi","Bahnschrift","Microsoft YaHei",sans-serif`;f();while(x.measureText(w).width>480){z-=4;f();}x.fillText(w,i%2*512+256,512+(i>>1)*128+66);});
     const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);return t;}
@@ -306,9 +311,10 @@ class Renderer{
     this.f=[this.fbo([t[0],t[1]],t[2]),this.fbo([t[3]]),this.fbo([t[4]]),this.fbo([t[5]])];return true;}
   // 把一位玩家的车漆写进调色板第 n 组
   paint(n,s){const c=this.pc||(this.pc=[]);if(c[n]===s)return;c[n]=s;const gl=this.gl,d=new Uint8Array(4*8*4);for(let t=0;t<8;t++)for(let i=0;i<4;i++)d.set([...hex(paintC(s,i)),0],(t*4+i)*4);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.pal);gl.texSubImage2D(gl.TEXTURE_2D,0,PSLOT+n*4,0,4,8,gl.RGBA,gl.UNSIGNED_BYTE,d);}
+  make(k){if(this.mesh[k])return;const g=MESH[k]();this.mesh[k]=this.upload(g.v,g.i,true);this.inst[k]={a:new Float32Array(12*64),n:0,ns:0};}
   begin(){for(const k in this.inst)this.inst[k].n=this.inst[k].ns=0;}
   shadowMark(){for(const k in this.inst)this.inst[k].ns=this.inst[k].n;}      // 之后加入的物件不投影子
-  add(k,x,y,z,yaw,sx,sy,sz,pitch,roll,mat,id,ex){const q=this.inst[k];if((q.n+1)*12>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;}const a=q.a;let o=q.n++*12;
+  add(k,x,y,z,yaw,sx,sy,sz,pitch,roll,mat,id,ex){if(!this.inst[k])this.make(k);const q=this.inst[k];if((q.n+1)*12>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;}const a=q.a;let o=q.n++*12;
     a[o++]=x;a[o++]=y;a[o++]=z;a[o++]=yaw;a[o++]=sx;a[o++]=sy;a[o++]=sz;a[o++]=pitch;a[o++]=roll;a[o++]=mat;a[o++]=id;a[o]=ex;}
   addMany(k,arr){const q=this.inst[k],need=q.n*12+arr.length;if(need>q.a.length){let l=q.a.length;while(l<need)l*=2;const b=new Float32Array(l);b.set(q.a);q.a=b;}q.a.set(arr,q.n*12);q.n+=arr.length/12;}
   bind(p,texs){const gl=this.gl;gl.useProgram(p.p);texs&&texs.forEach(([n,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(p.u[n],i);});return p.u;}
@@ -334,7 +340,7 @@ class Renderer{
     gl.uniform2f(u.uR,this.w,this.h);gl.uniform1f(u.uT,s.time%100);gl.uniform1f(u.uSpeed,s.speedFx);gl.uniform1f(u.uHit,s.hit);gl.uniform1f(u.uDark,s.dark);gl.uniform1f(u.uAsp,this.W/this.H);gl.uniform1f(u.uFade,s.fade);gl.uniform4fv(u.uSplat,this.splats);gl.uniform3fv(u.uInk,s.ink);tri();
     gl.bindVertexArray(null);}
 }
-const NOSH={halo:1,under:1,flame:1,ringH:1,ringM:1,ringC:1,blob:1,pad:1,bird:1};
+const NOSH={hole:1,halo:1,under:1,flame:1,ringH:1,ringM:1,ringC:1,blob:1,pad:1,bird:1};
 // 一章的配色 -> 着色器用的 8 个 vec4
 function themeVec(i,yaw){const c=CH[i],y=c.sunYaw+(c.mode==='side'?yaw:0),ce=Math.cos(c.sunEl);
   const s=[Math.sin(y)*ce,Math.sin(c.sunEl),-Math.cos(y)*ce];

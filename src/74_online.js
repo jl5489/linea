@@ -13,14 +13,14 @@ class Mqtt{
   constructor(url,sub,onmsg,onup){this.url=url;this.sub=sub;this.onmsg=onmsg;this.onup=onup;this.n=0;this.open();}
   str(t){const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b];}
   pack(h,body){const l=[];let n=body.length;do{let d=n%128;n=n>>7;l.push(n?d|128:d);}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);if(this.w.readyState===1)this.w.send(o);}
-  open(){if(this.off)return;const w=this.w=new WebSocket(this.url,'mqtt');w.binaryType='arraybuffer';let buf=new Uint8Array(0);
+  open(){if(this.off)return;const w=this.w=new WebSocket(this.url,'mqtt');w.binaryType='arraybuffer';let buf=new Uint8Array(0);const slow=setTimeout(()=>{if(!this.up)w.close();},12000);   // 公共服务偶尔卡住: 12 秒没连好就重来 (慢的时候握手要 9 秒, 不能更短)
     w.onopen=()=>this.pack(0x10,[...this.str('MQTT'),4,2,0,30,...this.str('l'+newCode()+newCode())]);
     w.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;if(buf.length>65536){w.close();return;}
       for(;;){let i=1,n=0,m=1,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128;}while(d&128&&i<5);if(buf.length<i+n)return;const h=buf[0]>>4,qos=buf[0]>>1&3,p=buf.slice(i,i+n);buf=buf.slice(i+n);
         if(h===2){if(p[1]){w.close();return;}this.pack(0x82,[0,1,...this.str(this.sub),0]);this.iv=setInterval(()=>this.pack(0xc0,[]),20000);}
         else if(h===9){this.n=0;this.up=true;this.onup();}
         else if(h===3){const t=p[0]<<8|p[1];this.onmsg(p.slice(2+t+(qos?2:0)));}}};
-    w.onclose=()=>{clearInterval(this.iv);this.up=false;if(!this.off)this.rt=setTimeout(()=>this.open(),Math.min(30000,1500*2**this.n++));};}
+    w.onclose=()=>{clearTimeout(slow);clearInterval(this.iv);this.up=false;if(!this.off)this.rt=setTimeout(()=>this.open(),Math.min(30000,1500*2**this.n++));};}
   pub(t,data){if(this.up)this.pack(0x30,[...this.str(t),...data]);}
   close(){this.off=true;clearTimeout(this.rt);clearInterval(this.iv);this.w.close();}
 }
@@ -53,6 +53,7 @@ class Relay{
     else if(t==='hit')this.cast({t:'hit',id:String(m.id).slice(0,24)},p);
     else if(t==='ink')this.cast({t:'ink',from:p.id},p);
     else if(t==='fin'){this.cast({t:'fin',from:p.id,time:n(m.time,0,1e5),score:n(m.score,0,1e9)|0});this.leaveRace(p.id);}
+    else if(t==='out'){this.cast({t:'out',from:p.id,s:n(m.s,-10,1e6),score:n(m.score,0,1e9)|0});this.leaveRace(p.id);}
     else if(t==='quit')this.leaveRace(p.id);
     else if((t==='opt'||t==='go')&&p.id===Math.min(...this.ps.keys())){
       if(t==='opt'){this.o={map:n(m.map,0,7)|0,len:n(m.len,1,8)|0,diff:n(m.diff,0,2)|0};this.roster();}
@@ -84,7 +85,7 @@ class Link{
 class Room{
   constructor(code){this.isHost=!code;this.code=code||newCode();this.readyState=0;this.links=new Map();this.me=newCode()+newCode();
     this.sg=new Signal(this.code,this.isHost?'host':this.me,m=>this.heard(m),()=>this.found());
-    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'房主没有回应。请房主切回游戏页面再试，或检查房间码':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?12000:60000);
+    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'房主没有回应。请房主切回游戏页面再试，或检查房间码':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?30000:60000);
     if(!this.isHost)this.sl=setTimeout(()=>{if(!this.readyState&&this.online&&!this.answered)this.onslow();},6000);}
   found(){this.online=true;if(this.isHost){if(!this.relay)this.begin();}else this.dial();}
   begin(){const r=this.relay=new Relay(),self={send:m=>queueMicrotask(()=>this.readyState===1&&this.onmessage(m))};this.readyState=1;this.toHost=m=>r.handle(self,m);this.onopen();}

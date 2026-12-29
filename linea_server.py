@@ -75,6 +75,8 @@ def handle(p, m):
     elif t == 'ink': cast({'t': 'ink', 'from': p.id}, p)
     elif t == 'fin':
         cast({'t': 'fin', 'from': p.id, 'time': num(m['time'], 0, 1e5), 'score': int(num(m['score'], 0, 1e9))}); leave_race(p.id)
+    elif t == 'out':
+        cast({'t': 'out', 'from': p.id, 's': num(m['s'], -10, 1e6), 'score': int(num(m['score'], 0, 1e9))}); leave_race(p.id)
     elif t in ('opt', 'go'):
         with lock: host = min(players) == p.id
         if not host: return True

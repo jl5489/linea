@@ -125,6 +125,13 @@ input[type=range]{accent-color:var(--red);width:100%}
 html:lang(en) #res #grade{position:static;font-size:44px;line-height:1.1;text-align:left;transform:rotate(-2deg);margin-bottom:6px}html:lang(en) .pk{font-size:14px}
 html:lang(en) #maps button[data-s="全彩"]::after{content:"Full"}html:lang(en) #maps button[data-s="到过"]::after{content:"Visited"}
 @media(min-width:1000px) and (max-height:880px){#garage .sheet{width:600px}#garage h1{display:none}#garCol{gap:4px}#garCol button{width:23px;height:23px}}
+#fork{position:fixed;left:50%;top:21%;transform:translateX(-50%);display:flex;gap:clamp(150px,27vw,360px);white-space:nowrap;pointer-events:none;color:var(--ink);font:400 34px/1.1 var(--kai);text-align:center}#fork small{display:block;font:700 15px/1.5 var(--ui)}
+#watch{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:5px 12px 6px 14px;padding:10px 14px;z-index:5}#watch div{min-width:120px;text-align:center}#watch small{display:block;font:700 12px/1.2 var(--ui)}#watch b{font:700 22px/1.3 var(--ui)}#watch button{padding:10px 15px;font-size:16px}
+body.spec #bars,body.spec #sc,body.spec #skl,body.spec #spd,body.spec #brush,body.spec #touch{display:none!important}#rank .x{text-decoration:line-through;opacity:.6}
+#pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:4px 0 14px}#pod>div{flex:1 1 0;max-width:210px;min-width:0;display:grid;justify-items:center;gap:1px;text-align:center;font:700 15px/1.5 var(--ui)}#pod .nm{font-size:21px;overflow-wrap:anywhere}#pod .me,#mpRows .me{color:var(--red)}#pod em{font-style:normal;color:var(--red)}#pod strong{width:100%;margin-top:6px;border:3px solid var(--ink);border-bottom-width:6px;border-radius:7px 9px 0 0;color:#22232a;font-size:44px;line-height:1;display:grid;place-items:center}#pod .p1 strong{height:118px;background:#ffc21a;font-size:64px}#pod .p2 strong{height:84px;background:#cdd5de}#pod .p3 strong{height:60px;background:#d99a62}
+.cr{display:inline-flex;align-items:center;gap:6px;font-weight:400}.cr i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);flex:none}#mpRows div>span:first-child{display:flex;gap:14px}#mpRows .nm{font-family:var(--ui)}#mpNote{font-size:15px}#mpres .row{position:sticky;bottom:0;background:var(--paper);padding:8px 0}#mpRows .nm{white-space:nowrap}
+@media(max-height:480px){#pod .p1 strong{height:62px;font-size:40px}#pod .p2 strong{height:44px;font-size:30px}#pod .p3 strong{height:32px;font-size:24px}#pod>div{font-size:13px;line-height:1.35}#pod{margin:0 0 8px}#fork{font-size:26px;top:26%}#watch{bottom:10px;padding:6px 10px}}
+@media(max-width:600px){#pod .nm{font-size:17px}#pod>div{font-size:13px}#fork{gap:26px;font-size:24px;top:15.5%}#watch{width:max-content;max-width:96vw;gap:7px}#watch div{min-width:70px}#watch button{padding:9px 11px}}
 </style>
 </head>
 <body>
@@ -141,6 +148,8 @@ html:lang(en) #maps button[data-s="全彩"]::after{content:"Full"}html:lang(en) 
   <div id="card"><h2 class="o"></h2><div style="align-self:flex-end"><p class="o"></p><p class="o"></p></div></div>
   <div id="pop"></div><div id="big"></div>
 </div>
+<div id="fork" class="o" hidden><span></span><span></span></div>
+<div id="watch" hidden><button id="wP" aria-label="上一位">◀</button><div><small>正在看</small><b id="wN" translate="no"></b></div><button id="wX" aria-label="下一位">▶</button><button id="wR">看名次</button></div>
 <div id="tags"></div><div id="toast" role="status"></div>
 <button id="btnP" aria-label="暂停">暂停</button>
 <button id="btnS" aria-pressed="false">声音 关</button>
@@ -162,7 +171,7 @@ html:lang(en) #maps button[data-s="全彩"]::after{content:"Full"}html:lang(en) 
 <section id="garage" class="scr"><div class="sheet"><h1>车库</h1><div id="garRows"></div><div id="garSet" role="group" aria-label="一键配色"></div><div id="garPart" role="group" aria-label="选部位"></div><div id="garCol" role="group" aria-label="颜色"></div><div class="row" style="margin-top:16px"><button class="go" id="garX">就开这台</button></div></div></section>
 <section id="bag" class="scr"><div class="sheet"><h1>技能包</h1><div id="bagRows"></div><p style="margin-top:14px">吃颜料、擦身、飞越、踩车都会给技能充能，充满按 <kbd>E</kbd>。</p><div class="row" style="margin-top:14px"><button class="go" id="bagX">好了</button></div></div></section>
 <section id="ach" class="scr"><div class="sheet"><h1>我的画册 <small id="achN" style="font:600 30px/1 var(--num)"></small></h1><p id="achLap" style="margin:-10px 0 12px;font-weight:700"></p><div id="book"></div><div id="achRows"></div><h2 style="font:400 28px/1.2 var(--kai);margin:22px 0 6px">评级标准</h2><p style="font-size:15px">跑完一圈 +2.0；平均上色最多 +2.2（100% 时）；擦身超车最多 +1.0（45 次封顶）；每撞一次 −0.12。<br><b>神作</b> 超过 3.4　<b>杰作</b> 超过 2.7　<b>佳作</b> 超过 1.6　<b>习作</b> 超过 0.8　<b>草稿</b> 0.8 或以下</p><div class="row"><button class="go" id="achX">关闭</button></div></div></section>
-<section id="mpres" class="scr"><div class="sheet"><h1 id="mpWhy"></h1><div id="mpRows"></div><div class="row"><button class="go" id="mpBack">回房间</button></div></div></section>
+<section id="mpres" class="scr"><div class="sheet"><h1 id="mpWhy"></h1><div id="pod"></div><div id="mpRows"></div><p id="mpNote" hidden>还有人在跑，名次会自动更新。</p><div class="row"><button class="go" id="mpBack">回房间</button><button id="mpWatch" hidden>观战</button></div></div></section>
 <section id="res" class="scr"><div class="sheet"><div id="resG"><div><div id="route"></div><p id="lapI"></p></div><div><div id="grade"></div><h1 id="why"></h1><div id="total"></div><div id="bestl"></div><div id="gtip"></div><div id="gsum" style="font-size:13px;line-height:1.6;margin-top:4px"></div><div id="newAch" style="color:var(--red);font-weight:700;margin-top:6px"></div><div id="rows"></div></div></div><div class="row"><button id="r2">继续下一圈</button><button class="go" id="r1">重新开始</button><button id="r3">回标题</button></div></div></section>
 <script>
 "use strict";
@@ -225,6 +234,7 @@ const EN={
   // 驾驶中
   '上色':'Colour','全彩 ×2':'Full colour ×2','车况':'Car','空':'Empty','跳':'Hop','技能':'Skill','暂停':'Pause','左转':'Steer left','右转':'Steer right','声音 开':'Sound on','声音 关':'Sound off',
   '吃颜料，给世界上色':'Pick up paint to colour the world','世界压平成地图':'The world folds into a map','点「跳」，空中再点跳更高':'Tap Hop, tap again in the air to go higher','空格跳，空中再按跳更高':'Space to hop, press again in the air to go higher','最后一张！':'Last one!',
+  '近路':'Shortcut','车多，要钻':'more traffic','大路':'Main road','车少，好开':'less traffic','观战':'Watch','继续观战':'Keep watching','看名次':'Standings','上一位':'Previous player','下一位':'Next player','车辆报废':'Car wrecked','正在看':'Watching','还有人在跑，名次会自动更新。':'Some players are still racing. This list updates by itself.',
   '护盾挡住':'Shield blocked it','报废, 2 秒后重来':'Wrecked, back in 2 seconds','走!':'GO!','时间到':'Time is up','车辆报废':'Car wrecked','车况 +30':'Car +30','技能充能 +50%':'Skill charge +50%','全彩!  得分 ×2':'Full colour!  Score ×2','加速':'Boost','完成!':'Done!',
   // 暂停
   '音乐':'Music','音效':'Effects','画质':'Quality','自动':'Auto','极速':'Fastest','流畅':'Smooth','清晰':'Sharp','华丽':'Best','继续':'Resume','重新开始':'Restart','回标题':'Main menu',
@@ -251,9 +261,9 @@ const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 // [句型, 英文]。英文里的 $1 会先翻译一次
 const ENR=[[/^车库：(.+)$/,'Garage: $1'],[/^成就 (\d.*)$/,'Achievements $1'],[/^成就　(.+)$/,'Achievement: $1'],[/^技能包：(.+)$/,'Skill: $1'],[/^已跑完 (\d+) 圈$/,(m,a)=>a+(a==1?' lap':' laps')+' finished'],
   [/^第 (\d+) 圈　(.+)$/,'Lap $1 · $2'],[/^第 (\d+) \/ (\d+) 张$/,'Map $1 / $2'],[/^第 (\d+ \/ \d+) 张　(.+)$/,'$1 · $2'],[/^最后一张！(.+)$/,'Last one! $1'],[/^(\d+) 挡$/,'Gear $1'],[/^(.+) (\d+)s$/,'$1 $2s'],
-  [/^(.+) 充满，点技能$/,'$1 ready, tap Skill'],[/^(.+) 充满，按 E$/,'$1 ready, press E'],[/^(.+) 泼了你一脸墨$/,'$1 splashed you with ink'],[/^踩!\s+\+(\d+)$/,'Bounce! +$1'],[/^飞跃 \+(\d+)$/,'Flyover +$1'],[/^擦身 \+(\d+)$/,'Near miss +$1'],[/^(.+) 到终点了$/,'$1 finished'],
+  [/^(.+) 充满，点技能$/,'$1 ready, tap Skill'],[/^(.+) 充满，按 E$/,'$1 ready, press E'],[/^(.+) 泼了你一脸墨$/,(m,a)=>a+' splashed you with ink'],[/^(.+) 的车报废了$/,(m,a)=>a+' is out'],[/^踩!\s+\+(\d+)$/,'Bounce! +$1'],[/^飞跃 \+(\d+)$/,'Flyover +$1'],[/^擦身 \+(\d+)$/,'Near miss +$1'],[/^(.+) 到终点了$/,(m,a)=>a+' finished'],
   [/^刚才约 (\d+) 帧\/秒，画质「(.+)」，显卡 (.+)$/,'About $1 frames per second, quality: $2, graphics: $3'],[/^未知$/,'unknown'],
-  [/^房间码 (.+)$/,'Room code $1'],[/^(\d+) 张地图$/,(m,a)=>a+(a==1?' map':' maps')],[/^第 (\d+) 名$/,(m,a)=>nth(+a)+' place'],[/^(.+?)　(.+?)(（房主）)?( ← 你)$/,(m,a,b,h)=>tr(a)+'  '+b+(h?' (host)':'')+' ← you'],[/^(.+?)　(.+?)（房主）$/,(m,a,b)=>tr(a)+'  '+b+' (host)'],[/^(\d+)  (.+)$/,'$1  $2'],[/^([\d.]+) 秒　(.+)$/,'$1 s  $2'],[/^车手(\d+)(.*)$/,'Driver $1$2'],[/^朋友$/,'Friend'],
+  [/^房间码 (.+)$/,'Room code $1'],[/^(\d+) 张地图$/,(m,a)=>a+(a==1?' map':' maps')],[/^第 (\d+) 名$/,(m,a)=>nth(+a)+' place'],[/^(.+?)（房主）( ← 你)?$/,(m,b,y)=>b+' (host)'+(y?' ← you':'')],[/^(.+?) ← 你$/,(m,b)=>b+' ← you'],[/^暂时(第 \d+ 名)$/,(m,a)=>tr(a)+' so far'],[/^冠军 (\d+) 次$/,(m,a)=>a==1?'1 win':a+' wins'],[/^报废　(.+)$/,'Out at $1'],[/^还在跑　(.+)$/,'Racing, $1'],[/^([\d.]+) 秒$/,'$1 s'],[/^([\d,]+) 分$/,'$1 pts'],[/^(.+)　难度 (\d+)$/,'$1 · level $2'],[/^([\d.]+) 秒　(.+)$/,'$1 s  $2'],[/^车手(\d+)(.*)$/,'Driver $1$2'],[/^朋友$/,'Friend'],
   [/^(车身|车顶|轮圈|卡钳) (.+)$/,'$1: $2'],[/^E　(.+?)：(.+)$/,'E  $1: $2'],[/^被动　(.+)$/,'Always on: $1'],[/^未解锁：(.+)（(.+)）$/,'Locked: $1 ($2)'],[/^奖励 (.+)$/,'Reward: $1'],[/^解锁 (.+)！回标题换上$/,'Unlocked: $1! Switch to it on the main menu'],
   [/^整张地图跑完 (\d+) 圈(?:，最快一圈：(.+))?$/,(m,a,b)=>`Full laps finished: ${a}`+(b?'. Best lap: '+b.split('，').map(q=>q.replace(/^\S+/,tr)).join(', '):'')],[/^超过 ([\d.]+)$/,'above $1'],
   [/^累计 (\d+) 滴颜料$/,'Pick up $1 drops of paint'],[/^累计开 (\d+) 公里$/,'Drive $1 km in total'],[/^擦身而过 (\d+) 次$/,'$1 near misses'],[/^涂满 (\d+) 次$/,'Fill the world $1 times'],[/^踩 (\d+) 台车$/,'Bounce on $1 cars'],[/^跑完 (\d+) 圈$/,'Finish $1 laps'],
@@ -263,22 +273,24 @@ const ENR=[[/^车库：(.+)$/,'Garage: $1'],[/^成就 (\d.*)$/,'Achievements $1'
 const HAN=/[\u3400-\u9fff\u3000-\u3002]/;
 function tr(s){if(LANG==='zh'||!HAN.test(s))return s;const k=s.trim();let e=EN[k];if(e===undefined)for(const[r,o]of ENR){const m=r.exec(k);if(m){e=typeof o==='function'?o(...m):o.replace(/\$(\d)/g,(_,i)=>tr(m[i]||''));break;}}
   return e===undefined?s:s.slice(0,s.length-s.trimStart().length).replace(/\u3000/g,'  ')+e+s.slice(s.trimEnd().length).replace(/\u3000/g,'   ');}
+// 玩家的名字原样显示, 只有系统起的名字才翻译。显示名字的元素都带 translate=no
+const nm=n=>LANG==='zh'?n:n==='朋友'?'Friend':n.replace(/^车手(\d+)$/,'Driver $1');
 document.documentElement.lang=LANG==='zh'?'zh-Hans':'en';
 if(LANG!=='zh'){document.title='LINEA';const AT=['aria-label','title','placeholder'];
-  const text=n=>{const v=tr(n.data);if(v!==n.data)n.data=v;},attr=(e,a)=>{const o=e.getAttribute(a);if(o){const v=tr(o);if(v!==o)e.setAttribute(a,v);}},
-    walk=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1||n.tagName==='SCRIPT')return;for(const a of AT)attr(n,a);for(const c of n.childNodes)walk(c);};
+  const text=n=>{if(n.parentElement&&n.parentElement.closest('[translate=no]'))return;const v=tr(n.data);if(v!==n.data)n.data=v;},attr=(e,a)=>{const o=e.getAttribute(a);if(o){const v=tr(o);if(v!==o)e.setAttribute(a,v);}},
+    walk=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1||n.tagName==='SCRIPT'||n.translate===false)return;for(const a of AT)attr(n,a);for(const c of n.childNodes)walk(c);};
   walk(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='characterData')text(m.target);else if(m.type==='attributes')attr(m.target,m.attributeName);else m.addedNodes.forEach(walk);}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});}
 
 /* ===== 2. 材质编号与六章配色 =====
    几何阶段只写"材质编号", 颜色在合成阶段查表。
    所以换章节时, 颜色可以沿着世界里的一道波面切换, 不用重建任何模型。 */
-const MATS='SKY BODY GLASS BLACK TIRE RIM HEAD TAIL PLATE CHROME ROAD LANE CURBA CURBB GROUND GROUND2 WATER FOAM RAIL SHOULDER TRUNK LEAF LEAF2 WALL1 WALL2 WALL3 WALL4 ROOF WINDOW WINLIT DOOR AWNING LAMP POLE CLOUD MTN1 MTN2 SIGN SIGN2 DROP1 DROP2 DROP3 CONE WHITE GATE PAD SMOKE SPARK RED CWHITE BLUE YELLOW GREEN GREY LANTERN BOAT TOWER NEON1 NEON2 ROW WOOD TXV TXH PLUS CROOF CALI AMB COPPER'.split(' ');
+const MATS='SKY BODY GLASS BLACK TIRE RIM HEAD TAIL PLATE CHROME ROAD LANE CURBA CURBB GROUND GROUND2 WATER FOAM RAIL SHOULDER TRUNK LEAF LEAF2 WALL1 WALL2 WALL3 WALL4 ROOF WINDOW WINLIT DOOR AWNING LAMP POLE CLOUD MTN1 MTN2 SIGN SIGN2 DROP1 DROP2 DROP3 CONE WHITE GATE PAD SMOKE SPARK RED CWHITE BLUE YELLOW GREEN GREY LANTERN BOAT TOWER NEON1 NEON2 ROW WOOD TXV TXH PLUS CROOF CALI AMB COPPER PINK MINT'.split(' ');
 const M={};MATS.forEach((k,i)=>M[k]=i);
 const BASEPAL={BODY:'#d8303a',GLASS:'#2a3a4a',BLACK:'#1d1f26',TIRE:'#22232a',RIM:'#c9ced4',HEAD:'#fff6d8*.7',TAIL:'#ff2a3c*.8',PLATE:'#f4f1e6',CHROME:'#dfe4e8',
   ROAD:'#5d6470',LANE:'#fbf6e6',CURBA:'#e2483d',CURBB:'#fbf6e6',GROUND:'#8cc06a',GROUND2:'#a5cf78',WATER:'#38b6c4',FOAM:'#e8fbf6',RAIL:'#eef0ea',SHOULDER:'#b9b2a2',
   TRUNK:'#8d6748',LEAF:'#3f9d5b',LEAF2:'#6cbb5a',WALL1:'#f3d9a4',WALL2:'#e98f74',WALL3:'#7fb8b0',WALL4:'#f1ead8',ROOF:'#c4573d',WINDOW:'#40566b',WINLIT:'#ffd98a*.35',DOOR:'#37564f',AWNING:'#e5b23c',
   LAMP:'#fff0b8*.5',POLE:'#4d5560',CLOUD:'#ffffff',MTN1:'#7fb3a8',MTN2:'#a9cfca',SIGN:'#2f7f6b',SIGN2:'#fbf6e6',DROP1:'#ff3d7f*.45',DROP2:'#ffb400*.45',DROP3:'#10b8e8*.45',CONE:'#ff7a1a',WHITE:'#fbf8ee',GATE:'#d8303a',PAD:'#ffc21a*.6',SMOKE:'#ffffff',SPARK:'#ffd23c*1',
-  RED:'#e0262f',CWHITE:'#f5f2ea',BLUE:'#2f6fd0',YELLOW:'#f4b81e',GREEN:'#2f9e76',GREY:'#8a94a0',LANTERN:'#e8322f*.45',BOAT:'#f5f2ea',TOWER:'#c9d6dc',NEON1:'#ff3d9a*.9',NEON2:'#2be6ff*.9',PLUS:'#1fbf6b*.5',CROOF:'#1d1f26',COPPER:'#b06a3c',CALI:'#d8303a',AMB:'#ff9a2a*.5',ROW:'#4f9c4d',WOOD:'#b57f4e'};
+  RED:'#e0262f',CWHITE:'#f5f2ea',BLUE:'#2f6fd0',YELLOW:'#f4b81e',GREEN:'#2f9e76',GREY:'#8a94a0',LANTERN:'#e8322f*.45',BOAT:'#f5f2ea',TOWER:'#c9d6dc',NEON1:'#ff3d9a*.9',NEON2:'#2be6ff*.9',PLUS:'#1fbf6b*.5',CROOF:'#1d1f26',COPPER:'#b06a3c',PINK:'#f2a7a0',MINT:'#a9d6b8',CALI:'#d8303a',AMB:'#ff9a2a*.5',ROW:'#4f9c4d',WOOD:'#b57f4e'};
 const CH=[
  {key:'coast',num:'壹',name:'海岸',en:'COAST',len:1700,mode:'chase',bg:'hills',
   top:'#3fa9dc',bot:'#fdeccb',fog:'#d9ecdf',fogD:620,sun:'#fff3c4',sunYaw:.32,sunEl:.24,sunR:.085,light:[.62,.55,-.4],ink:'#23303f',shade:'#7d86b8',paper:'#f7f3e8',pencil:'#2a2c33',neon:0,glow:.15,
@@ -450,14 +462,6 @@ const BMW={...SEDAN,len:4.76,w:1.86,wr:.345,axle:[1.47,-1.37],bow:.06,mirror:.7,
   fRows:[.3,.36,.44,.52,.6,.66],fMat:(u,y)=>{const a=Math.abs(u);if(y<.3)return[M.BLACK,50];if(a>.0&&a<.24&&y>.36)return[M.BLACK,u>0?51:52];if(a>.5&&y>.58)return[M.HEAD,53];if(a>.64&&y<.52)return[M.BLACK,54];return[M.BODY,55];},
   rRows:[.33,.44,.56,.68,.74,.84],rMat:(u,y)=>{const a=Math.abs(u);if(y<.44)return[M.BLACK,60];if(y>.56&&y<.68&&a<.24)return[M.PLATE,61];if(y>.74&&y<.86&&a>.36)return[M.TAIL,62];return[M.BODY,64];},
   extra:g=>{for(const x of[-.52,-.4,.4,.52]){g.part=72;g.tube([[x,.33,-2.3],[x,.33,-2.45]],.055,M.CHROME,8,1);}g.part=73;g.box(0,1.05,-2.18,1.25,.03,.16,M.BLACK);}};
-const SUPRA={...SEDAN,len:4.4,w:1.88,wr:.35,axle:[1.26,-1.24],bow:.1,mirror:.5,
-  top:[[-2.2,.96],[-2.08,1.06],[-1.75,1.05],[-1.0,1.2],[-.45,1.285],[-.12,1.28],[.08,1.22],[.86,.93],[1.5,.87],[1.98,.76],[2.2,.6]],
-  belt:[[-2.2,.88],[-1.7,.99],[-1.2,.98],[-.5,.92],[.85,.86],[1.4,.82],[1.9,.7],[2.2,.55]],
-  width:[[-2.2,.72],[-1.95,.88],[-1.25,.94],[-.4,.87],[.6,.875],[1.25,.93],[1.8,.86],[2.2,.6]],roof:[[-1.8,.42],[-1,.48],[-.3,.52],[.8,.54]],
-  cuts:[.82,.84,.04,-.72,-.78,.52,-.94,-1.72,1.7,-1.8],door:[.84,-.8,-4],win:[[-.72,.52]],shield:[.04,.82],rearG:[-1.72,-.94],lampF:.55,lampR:.34,
-  fRows:[.24,.3,.4,.48,.54],fMat:(u,y)=>{const a=Math.abs(u);if(y<.26)return[M.BLACK,50];if(a<.36&&y<.44)return[M.BLACK,51];if(a>.5&&a<.9&&y<.4)return[M.BLACK,52];if(a>.5&&y>.46)return[M.HEAD,53];return[M.BODY,55];},
-  rRows:[.33,.42,.54,.64,.72,.8,.9],rMat:(u,y)=>{const a=Math.abs(u);if(y<.42)return[M.BLACK,60];if(y>.54&&y<.64&&a<.24)return[M.PLATE,61];if(y>.72&&y<.82&&a>.36)return[M.TAIL,62];return[M.BODY,64];},
-  extra:g=>{g.part=72;g.box(0,.36,-2.28,.13,.13,.1,M.CHROME);g.part=74;g.quad([-.78,1.06,-1.98],[.78,1.06,-1.98],[.72,1.17,-2.26],[-.72,1.17,-2.26],M.BODY);g.part=75;g.quad([-.78,1.03,-1.98],[.78,1.03,-1.98],[.72,1.14,-2.26],[-.72,1.14,-2.26],M.BLACK);}};
 const TESLA={...SEDAN,len:4.72,w:1.85,wr:.35,axle:[1.47,-1.4],bow:.09,mirror:.72,
   top:[[-2.36,.98],[-2.26,1.08],[-1.95,1.12],[-1.2,1.33],[-.55,1.43],[-.05,1.44],[.3,1.38],[1.22,.97],[1.8,.87],[2.2,.74],[2.36,.6]],
   belt:[[-2.36,.9],[-1.9,1.0],[-1.0,.97],[.2,.92],[1.1,.88],[1.8,.8],[2.2,.68],[2.36,.55]],
@@ -572,7 +576,7 @@ const MESH={
   box(){const g=new Geo();g.part=1;g.box(0,-.6,0,1.2,1.2,1.2,M.BODY);g.part=2;for(const z of[-.62,.62]){g.box(0,-.32,z,.16,.16,.04,M.WHITE);g.box(0,-.02,z,.16,.2,.04,M.WHITE);g.box(.12,.14,z,.34,.14,.04,M.WHITE);g.box(.22,.26,z,.14,.14,.04,M.WHITE);g.box(0,.36,z,.5,.14,.04,M.WHITE);}return g;},
   heal(){const g=new Geo();g.part=1;g.box(0,-.7,0,.46,1.4,.46,M.PLUS);g.part=1;g.box(0,-.23,0,1.4,.46,.46,M.PLUS);return g;},
   halo(){const g=new Geo(),P=[];for(let k=0;k<=36;k++){const a=k/36*TAU;P.push([Math.cos(a),0,Math.sin(a)]);}g.part=1;g.tube(P,.035,M.NEON2,6);return g;},
-  blob(){const g=new Geo();g.part=1;g.ball(0,0,0,1,1,1,M.BODY,10);return g;},
+  blob(){const g=new Geo();g.part=1;g.ball(0,0,0,1,1,1,M.BODY,8);return g;},
   cube(){const g=new Geo();g.part=1;g.box(0,-.5,0,1,1,1,M.BODY);return g;},
   bird(){const g=new Geo();g.part=1;for(const s of[1,-1]){g.quad([0,0,.25],[0,0,-.2],[s*.8,.35,-.15],[s*.8,.35,.12],M.BLACK);g.tri([s*.8,.35,.12],[s*.8,.35,-.15],[s*1.7,.1,-.3],M.BLACK);}return g;},
   ringH(){return ring((a,l)=>l?95+70*(noise1(a*3+9)+.4*noise1(a*9)):45+45*(noise1(a*5)+.35*noise1(a*13)));},
@@ -583,6 +587,122 @@ const noise1=x=>{const w=8*TAU/TAU;const i=Math.floor(x),f=x-i,t=f*f*(3-2*f);ret
 // 远景: 两层环形剪影, 跟着相机走
 function ring(h0,step){const h=step?h0:(a,l)=>{const t=smooth(TAU*.9,TAU,a);return lerp(h0(a,l),h0(a-TAU,l),t);};const g=new Geo();for(let l=0;l<2;l++){g.part=1+l;const R=l?1750:1450,n=step?(l?540:780):220,m=l?M.MTN2:M.MTN1;
   for(let k=0;k<n;k++){const a=k/n*TAU,b=(k+1)/n*TAU,ha=h(a+(step?.0005:0),l),hb=step?h(a+.0005,l):h(k===n-1?0:b,l),P=(t,y)=>[Math.sin(t)*R,y,Math.cos(t)*R];g.quad(P(a,-160),P(b,-160),P(b,hb),P(a,ha),m);}}return g;}
+
+/* ===== 3b. 场景模型: 树木、骑楼、甘榜屋、奎笼、捷运、路牌 =====
+   树冠用不规则的叶团和羽状叶拼成, 每种树有几个长相; 房子照新山老街和柔佛甘榜屋的实物比例画。 */
+Object.assign(Geo.prototype,{
+  // 叶团: 半径逐点错落, 底面压平, 轮廓不会是圆球
+  clump(x,y,z,rx,ry,rz,m,sd=0,seg=9){const b=this.n,h=4,R=(i,j)=>i===0||i===h?1:.74+.46*hash((j%seg)*7.13+i*3.37+sd*1.91);
+    for(let i=0;i<=h;i++)for(let j=0;j<=seg;j++){const a=i/h*PI,t=(j+(i%2)*.5)/seg*TAU,r=R(i,j),n=[Math.sin(a)*Math.cos(t),Math.cos(a),Math.sin(a)*Math.sin(t)];this.vert([x+n[0]*rx*r,y+n[1]*ry*r*(n[1]<0?.45:1),z+n[2]*rz*r],norm([n[0]/rx,n[1]/ry+.1,n[2]/rz]),m);}
+    for(let i=0;i<h;i++)for(let j=0;j<seg;j++){const a=b+i*(seg+1)+j,c=a+seg+1;this.i.push(a,c,c+1,a,c+1,a+1);}return this;},
+  // 羽状叶: 中轴两侧一排斜尖的小叶, 边缘是锯齿
+  frond(o,a,len,rise,drop,wid,m,seg=7){const c=Math.cos(a),s=Math.sin(a),P=(t,w)=>{const r=len*t,y=o[1]+rise*Math.sin(t*2.5)-drop*t*t,q=w*wid*(.35+.65*Math.sin(PI*Math.min(1,t*.8+.16)));return[o[0]+c*r-s*q,y-Math.abs(w)*wid*.42,o[2]+s*r+c*q];};
+    for(let k=0;k<seg;k++){const t=k/seg,u=(k+1)/seg;for(const e of[1,-1]){this.quad(P(t,0),P(u,0),P(u,e*.34),P(t,e*.34),m);this.tri(P(t+.01,e*.3),P(u,e*.3),P(Math.min(1.04,u+.11),e),m);}}return this;},
+  // 竖直圆弧面片 (拱窗、山墙), 朝 +z
+  fan(x,y,z,rx,ry,m,n=7){for(let q=0;q<n;q++){const a=q/n*PI,b=(q+1)/n*PI;this.tri([x,y,z],[x+Math.cos(a)*rx,y+Math.sin(a)*ry,z],[x+Math.cos(b)*rx,y+Math.sin(b)*ry,z],m);}return this;},
+  rect(x,y,z,w,h,m,uv){return this.quad([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],m,uv);},
+  // 百叶窗: 白框 + 两扇木百叶 (横条是叶片) + 可选拱顶气窗
+  louver(x,y,z,w,h,m,arch,lit,lo){if(lo){this.part++;this.rect(x,y-.09,z,w+.24,h+.18+(arch?w*.45:0),M.CWHITE);this.part++;return this.rect(x,y,z+.05,w,h,lit?M.WINLIT:m);}this.part++;this.rect(x,y-.09,z,w+.24,h+.18,M.CWHITE);if(arch){this.part++;this.fan(x,y+h,z+.015,w/2+.12,w/2+.12,M.CWHITE);this.part++;this.fan(x,y+h,z+.03,w/2-.06,w/2-.06,lit?M.WINLIT:M.WINDOW);}
+    for(const e of[-1,1]){const X=x+e*w/4;this.part++;this.rect(X,y,z+.03,w/2-.05,h,m);if(lit&&e>0){this.part++;this.rect(X,y+.1,z+.045,w/2-.2,h-.2,M.WINLIT);continue;}for(let k=0;k<3;k++){this.part++;this.rect(X,y+.14+k*(h-.2)/3,z+.045,w/2-.2,(h-.2)/3-.14,m);}}return this;},
+  // 两坡瓦顶, 屋脊沿 x
+  gableX(x,y,z,w,d,h,m,wall){const a=w/2,b=d/2,p=this.part;this.quad([x-a,y,z+b],[x+a,y,z+b],[x+a,y+h,z],[x-a,y+h,z],m);this.quad([x-a,y,z-b],[x+a,y,z-b],[x+a,y+h,z],[x-a,y+h,z],m);this.part=p+1;for(const e of[-1,1])this.tri([x+e*(a-.15),y,z+b*.94],[x+e*(a-.15),y,z-b*.94],[x+e*(a-.15),y+h*.95,z],wall);this.part=p+2;this.box(x,y+h-.08,z,w+.1,.22,.3,M.WALL4);return this;},
+});
+// 树干: 从一个分叉点长出几根弯枝
+function limbs(g,base,tips,r0,r1){tips.forEach((p,k)=>{const m=[lerp(base[0],p[0],.45),lerp(base[1],p[1],.62),lerp(base[2],p[2],.45)];g.tube([base,m,p],t=>lerp(r0,r1,t),M.TRUNK,5);});}
+// 雨树: 伞形大树冠, 枝条向外撑开, 叶层扁平
+function rainTree(sd,W,H,lo){const g=new Geo(),sg=lo?6:9,q=k=>hash(sd*13.7+k*5.3),base=[.15,H*.36,0];g.part=1;g.tube([[0,0,0],[.1,H*.18,.05],base],t=>lerp(.42,.27,t),M.TRUNK,7);if(!lo)for(let k=0;k<4;k++){const a=k*PI/2+.4;g.tube([[Math.cos(a)*.75,-.05,Math.sin(a)*.75],[Math.cos(a)*.2,.7,Math.sin(a)*.2]],t=>lerp(.05,.2,t),M.TRUNK,4);}
+  const T=[];for(let k=0;k<6;k++){const a=k/6*TAU+q(k)*.7,r=W*(.5+.2*q(k+9));T.push([Math.cos(a)*r,H*(.74+.1*q(k+20)),Math.sin(a)*r]);}g.part=2;limbs(g,base,T,.2,.06);
+  T.forEach((p,k)=>{g.part=4+k;g.clump(p[0],p[1]+.15,p[2],W*(.4+.12*q(k+30)),H*(.12+.04*q(k+40)),W*(.36+.12*q(k+50)),k%2?M.LEAF2:M.LEAF,sd+k,sg);});
+  g.part=11;g.clump(0,H*.9,0,W*.55,H*.15,W*.5,M.LEAF2,sd+8,sg+1);g.part=12;g.clump(W*.2,H*.83,-W*.1,W*.5,H*.12,W*.52,M.LEAF,sd+9,sg+1);return g;}
+// 青龙木: 树形高, 枝叶一簇簇往下垂
+function angsana(sd,lo){const g=new Geo(),q=k=>hash(sd*9.1+k*4.7);g.part=1;g.tube([[0,0,0],[.12,1.6,0],[0,3.1,.1]],t=>lerp(.3,.18,t),M.TRUNK,6);const T=[];for(let k=0;k<8;k++){const a=k*2.4+q(k),r=.7+1.15*q(k+3);T.push([Math.cos(a)*r,3.5+k*.42+q(k+6)*.5,Math.sin(a)*r]);}g.part=2;limbs(g,[0,2.5,0],T.slice(0,5),.13,.04);
+  T.forEach((p,k)=>{g.part=4+k;const w=.85+.55*q(k+11);g.clump(p[0],p[1],p[2],w,w*.78,w*.9,k%3?M.LEAF:M.LEAF2,sd*3+k,lo?5:8);});if(!lo)for(let k=0;k<6;k++){const p=T[k];g.part=14+k;g.tube([[p[0]*1.5,p[1]-.1,p[2]*1.5],[p[0]*1.72,p[1]-1.1-q(k)*.6,p[2]*1.72]],t=>lerp(.34,.03,t),M.LEAF2,5);}return g;}
+// 椰子树 / 油棕 / 大王椰, 只差树干和叶子的比例
+function palmTree(o){const g=new Geo(),P=[],n=7;for(let k=0;k<=n;k++){const t=k/n;P.push([o.lean*t*t,o.h*t,0]);}g.part=1;g.tube(P,o.r,M.TRUNK,7);if(o.ring)for(let k=1;k<6;k++){g.part=40+k%2;const t=k/6;g.tube([[o.lean*t*t,o.h*t,0],[o.lean*t*t+.01,o.h*t+.07,0]],o.r(t)+.025,M.TRUNK,7);}
+  const O=[o.lean,o.h,0];if(o.shaft){g.part=45;g.tube([[o.lean,o.h-.1,0],[o.lean,o.h+1,0]],t=>lerp(.17,.07,t),M.LEAF2,7);O[1]+=.95;}
+  for(let f=0;f<o.n;f++){g.part=2+f;const u=hash(f*3.1+o.sd),up=f%3;g.frond(O,f/o.n*TAU+u*.5,o.len*(.82+.3*u),o.rise*(up?.75:1.7),o.drop*(up===2?1.35:up?.95:.35),o.wid,f%2?M.LEAF:M.LEAF2,o.seg||6);}
+  if(o.nut)for(let k=0;k<5;k++){g.part=50+k%3;const a=k*1.3;g.ball(O[0]+Math.cos(a)*.26,O[1]-.24-.1*(k%2),Math.sin(a)*.26,.17,.2,.17,k%2?M.YELLOW:M.LEAF2,6);}return g;}
+// 骑楼: 底层五脚基, 上层百叶窗, 立面样式按参数变
+function shophouse(o){const g=new Geo(),lo=o.lo,F=o.f,H=3.3,top=H+F*3.4,Z=5;g.part=1;g.box(0,H,0,6,F*3.4,10,M.BODY,M.ROOF);g.part=2;g.box(0,0,-1.3,6,H,7.4,M.WALL4);
+  for(const x of[-2.72,2.72]){g.part++;g.box(x,0,4.72,.5,H,.5,M.CWHITE);if(lo)continue;g.part++;g.box(x,0,4.72,.62,.35,.62,M.GREY);g.part++;g.box(x,H-.5,4.72,.66,.22,.62,M.CWHITE);}
+  if(o.arch&&!lo){g.part++;for(let q=0;q<8;q++){const a=q/8*PI,b=(q+1)/8*PI,X=t=>Math.cos(t)*2.45,Y=t=>H-1.05+Math.sin(t)*.85;g.quad([X(a),H,4.94],[X(b),H,4.94],[X(b),Y(b),4.94],[X(a),Y(a),4.94],M.BODY);}}
+  g.part++;g.box(0,H-.12,4.98,6.08,.26,.4,M.CWHITE);
+  for(let f=0;f<F;f++){const y=H+.72+f*3.4;if(o.fin){for(let k=0;k<2;k++){g.part++;g.box(0,y+k*1.75-.2,5.14,5.7,.12,.5,M.CWHITE);}g.part++;g.rect(0,y,5.02,5.4,1.5,M.WINDOW);for(let k=0;k<4;k++){g.part++;g.rect(-2.02+k*1.35,y+.08,5.04,1.16,1.34,(k+f)%3?M.GLASS:M.WINLIT);}}
+    else for(let k=0;k<3;k++){const x=-1.92+k*1.92;g.louver(x,y,5.03,1.08,1.72,o.sh,o.win,(k+f*2)%4===1,lo);if(!o.win&&!lo){g.part++;g.box(x,y+2.02,5.08,1.4,.14,.2,M.CWHITE);}}
+    for(const x of[-2.88,-.96,.96,2.88])if(!o.fin&&!lo){g.part++;g.box(x,H+f*3.4+.2,5.03,.2,3.1,.1,M.CWHITE);}
+    g.part++;g.box(0,H+(f+1)*3.4-.16,5.04,6.1,.22,.3,M.CWHITE);}
+  if(o.roof){g.part=90;g.gableX(0,top,0,6,10.8,2,M.ROOF,M.BODY);}
+  if(o.para){g.part=94;g.box(0,top,4.85,6.1,.85,.3,M.BODY);if(!lo)for(let k=0;k<7;k++){g.part=95+k%2;g.box(-2.55+k*.85,top+.12,5.02,.3,.55,.06,M.CWHITE);}g.part=97;g.box(0,top+.85,4.85,6.25,.18,.5,M.CWHITE);}
+  if(o.ped){g.part=98;g.box(0,top+.9,4.85,3.3,.75,.3,M.BODY);g.part=99;g.fan(0,top+1.65,5.01,1.65,1.05,M.BODY,9);g.fan(0,top+1.65,4.7,1.65,1.05,M.BODY,9);if(!lo){g.part=100;g.fan(0,top+1.65,5.03,.62,.62,M.CWHITE,8);for(const x of[-2.9,2.9]){g.part=101;g.box(x,top+.9,4.85,.42,.9,.42,M.CWHITE);g.part=102;g.ball(x,top+2,4.85,.26,.3,.26,M.CWHITE,7);}}}
+  // 铺面: 折叠门、货架灯、招牌横匾、冷气机
+  g.part=110;g.rect(-1.35,0,2.42,2.5,2.7,o.sh);if(!lo)for(let k=0;k<4;k++){g.part=111+k%2;g.rect(-2.28+k*.62,.1,2.44,.52,2.5,o.sh);}g.part=113;g.rect(1.4,.75,2.42,2.4,1.9,M.WINLIT);g.part=114;g.box(1.4,0,2.7,2.5,.8,.6,M.WOOD);
+  g.part=116;g.box(0,H-.98,4.62,4.4,.84,.12,M.GATE);g.part=117;g.rect(0,H-.94,4.7,4.2,.76,M.TXH,[1,1,0,1,0,0,1,0]);
+  if(lo){if(o.awn){g.part=118;g.quad([-3,H,5.2],[3,H,5.2],[3,H-.74,6.55],[-3,H-.74,6.55],M.AWNING);}return g;}
+  if(o.awn){for(let k=0;k<6;k++){g.part=118+k%2;const x=-3+k;g.quad([x,H,5.2],[x+1,H,5.2],[x+1,H-.62,6.55],[x,H-.62,6.55],k%2?M.CWHITE:M.AWNING);g.quad([x,H-.62,6.55],[x+1,H-.62,6.55],[x+1,H-.86,6.56],[x,H-.86,6.56],k%2?M.CWHITE:M.AWNING);}}
+  if(o.ac)for(const[x,y]of o.ac){g.part=121;g.box(x,y,5.3,.85,.6,.4,M.CWHITE);g.part=122;g.rect(x-.12,y+.08,5.51,.46,.44,M.GREY);}
+  g.part=124;g.tube([[2.92,H,5.12],[2.92,top,5.12]],.05,M.GREY,4);g.part=125;for(const[x,c]of[[-2,M.TRUNK],[2.2,M.CROOF]]){g.box(x,0,5.35,.42,.38,.42,c);g.clump(x,.62,5.35,.42,.45,.42,M.LEAF,x+3,7);}return g;}
+// 甘榜屋: 高脚、陡坡大屋顶、前廊和石阶
+function kampung(o){const g=new Geo(),F=1.55;for(const x of[-3.2,-1.1,1.1,3.2])for(const z of[-2.3,0,2.3]){g.part=1;g.tube([[x,.18,z],[x,F,z]],.11,M.TRUNK,4);g.part=2;g.box(x,0,z,.42,.2,.42,M.GREY);}
+  g.part=3;g.box(0,F,0,7,.2,5.2,M.TRUNK);g.part=4;g.box(0,F+.2,-.5,6.6,2.3,4,o.wall);for(let k=0;k<4;k++){g.part=5+k%2;g.rect(0,F+.35+k*.55,1.515,6.5,.5,o.wall);}
+  for(const x of[-2.2,2.2])g.louver(x,F+.75,1.53,1.05,1.3,o.sh,0,x>0);g.part+=1;g.rect(0,F+.2,1.54,.95,2,M.DOOR);
+  g.part=40;g.box(0,F+.95,2.45,6.8,.09,.09,M.CWHITE);for(let k=0;k<12;k++){const x=-3.3+k*.6;if(Math.abs(x)<.7)continue;g.part=41+k%2;g.box(x,F+.2,2.45,.07,.78,.07,M.CWHITE);}for(const x of[-3.3,-.85,.85,3.3]){g.part=43;g.box(x,F+.2,2.45,.13,2.3,.13,M.TRUNK);}
+  g.part=50;g.gableX(0,F+2.45,.1,8,6.6,2.7,o.roof,o.wall);for(const e of[-1,1]){g.part=54;g.tube([[e*4,F+2.4,3.4],[e*4,F+5.25,.1]],.09,M.CWHITE,4);g.tube([[e*4,F+2.4,-3.2],[e*4,F+5.25,.1]],.09,M.CWHITE,4);g.part=55;g.tube([[e*4,F+5.1,.1],[e*4,F+5.8,.1]],t=>lerp(.09,.02,t),M.CWHITE,4);}
+  for(let k=0;k<5;k++){g.part=60+k%2;g.box(0,0,2.9+k*.32,1.5,F-.05-k*.3,.32,M.GREY);}return g;}
+// 四种骑楼立面。名字后面带 _ 的是远处用的简模
+const SHOP={shop:{f:1,sh:M.DOOR,roof:1,awn:1,ac:[[2.1,3.45]]},shop1:{f:1,sh:M.GREEN,arch:1,win:1,para:1,ped:1},shop2:{f:2,sh:M.BLUE,win:1,para:1,arch:1,ped:1},shop3:{f:2,fin:1,sh:M.GREY,para:1,awn:1,ac:[[-2,6.35],[1.4,6.35],[2.2,3.4]]}};
+const PALM={palm:{sd:1,lean:1.3,h:7.2,r:t=>lerp(.23,.11,t)+(t<.05?.1:0),n:11,len:3.3,rise:.8,drop:2.2,wid:.72,nut:1,ring:1},palm1:{sd:7,lean:.35,h:8.6,r:t=>lerp(.2,.1,t),n:10,len:2.9,rise:1,drop:2.5,wid:.66,nut:1,ring:1}},FARP={nut:0,ring:0,seg:3};
+Object.assign(MESH,{
+  tree:()=>rainTree(1,3.1,5.4),tree1:()=>rainTree(5,2.5,6.2),tree2:()=>angsana(2),tree_:()=>rainTree(1,3.1,5.4,1),tree1_:()=>rainTree(5,2.5,6.2,1),tree2_:()=>angsana(2,1),
+  // 鸡蛋花: 光秃分叉的枝, 顶端一撮叶和白花
+  tree3(){const g=new Geo();g.part=1;g.tube([[0,0,0],[.06,.9,0]],t=>lerp(.17,.13,t),M.TRUNK,6);for(let k=0;k<5;k++){const a=k/5*TAU+.3,r=.75+.35*hash(k),y=2+.6*hash(k+4),p=[Math.cos(a)*r,y,Math.sin(a)*r];g.part=2;g.tube([[.06,.85,0],[p[0]*.6,y*.68,p[2]*.6],p],t=>lerp(.11,.07,t),M.TRUNK,5);g.part=4+k;g.clump(p[0],y+.16,p[2],.68,.42,.66,k%2?M.LEAF:M.LEAF2,k+2,8);for(let f=0;f<3;f++){g.part=12+f;const b=f*2.1+k;g.ball(p[0]+Math.cos(b)*.36,y+.52,p[2]+Math.sin(b)*.36,.12,.08,.12,f%2?M.YELLOW:M.CWHITE,5);}}return g;},
+  palm:()=>palmTree(PALM.palm),palm1:()=>palmTree(PALM.palm1),palm_:()=>palmTree({...PALM.palm,...FARP}),palm1_:()=>palmTree({...PALM.palm1,...FARP}),
+  palm2:()=>palmTree({sd:4,lean:0,h:3,r:t=>.36+.05*Math.sin(t*40),n:14,len:3.6,rise:1.7,drop:1.7,wid:.62,ring:1}),           // 油棕
+  palm3:()=>palmTree({sd:9,lean:0,h:6.4,r:t=>.24+.06*Math.sin(t*PI),n:9,len:2.6,rise:.9,drop:1.9,wid:.55,shaft:1}),            // 大王椰
+  // 香蕉树: 宽大的叶片带裂口
+  banana(){const g=new Geo();g.part=1;g.tube([[0,0,0],[.05,1.9,0]],t=>lerp(.2,.12,t),M.LEAF2,6);for(let f=0;f<7;f++){g.part=2+f;const a=f*2.4,len=1.9+.5*hash(f),c=Math.cos(a),s=Math.sin(a),P=(t,w)=>{const r=len*t,q=w*.36*Math.sin(PI*Math.min(1,t*.85+.13));return[c*r-s*q,1.8+1.5*Math.sin(t*2.2)-1.1*t*t*(f%2?1.5:.7)-Math.abs(w)*.09,s*r+c*q];};for(let k=0;k<5;k++)for(const e of[1,-1])g.quad(P(k/5,0),P(k/5+.2,0),P(k/5+.17,e),P(k/5+.02,e),f%2?M.LEAF:M.LEAF2);}g.part=12;g.tube([[.1,1.9,.1],[.5,1.7,.3],[.55,1.2,.35]],.05,M.LEAF,4);g.part=13;g.clump(.55,1.45,.33,.22,.3,.22,M.YELLOW,3,6);return g;},
+  fern(){const g=palmTree({sd:3,lean:.15,h:2.6,r:t=>lerp(.17,.12,t),n:12,len:2.1,rise:.75,drop:1.1,wid:.42,seg:6});return g;},
+  // 南洋杉: 一层层上翘的枝, 边缘带刺
+  pine(){const g=new Geo();g.part=1;g.tube([[0,0,0],[0,6.2,0]],t=>lerp(.17,.03,t),M.TRUNK,6);for(let k=0;k<7;k++){const y=1.2+k*.74,r=1.85*(1-k/7.6),n=9;g.part=2+k;for(let j=0;j<n;j++){const a=(j+k*.5)/n*TAU,w=.3,P=(t,q)=>[Math.cos(a+q)*r*t,y+.62*t*t*(k%2?.8:.35)+(1-t)*.42,Math.sin(a+q)*r*t];const m=(j+k)%2?M.LEAF:M.LEAF2;g.tri([0,y+.55,0],P(.72,-w),P(1,0),m);g.tri([0,y+.55,0],P(1,0),P(.72,w),m);}}return g;},
+  bush(){const g=new Geo();[[0,.3,0,.8,.62,.7],[.65,.22,.25,.5,.42,.5],[-.6,.2,-.15,.52,.4,.46]].forEach((q,k)=>{g.part=1+k;g.clump(...q,k%2?M.LEAF2:M.LEAF,k+1,8);});return g;},
+  // 大红花丛 / 九重葛
+  bush2(){const g=new Geo();[[0,.42,0,.85,.75,.7],[.6,.25,.2,.52,.5,.5]].forEach((q,k)=>{g.part=1+k;g.clump(...q,k?M.LEAF2:M.LEAF,k+6,8);});for(let k=0;k<9;k++){const a=k*2.4,r=.35+.45*hash(k);g.part=5+k%3;g.ball(Math.cos(a)*r,.5+.55*hash(k+3),Math.sin(a)*r,.13,.12,.13,k%4?M.RED:M.YELLOW,5);}return g;},
+  shop:()=>shophouse(SHOP.shop),shop_:()=>shophouse({...SHOP.shop,lo:1}),
+  shop1:()=>shophouse(SHOP.shop1),shop1_:()=>shophouse({...SHOP.shop1,lo:1}),
+  shop2:()=>shophouse(SHOP.shop2),shop2_:()=>shophouse({...SHOP.shop2,lo:1}),
+  shop3:()=>shophouse(SHOP.shop3),shop3_:()=>shophouse({...SHOP.shop3,lo:1}),
+  // 陈旭年街口的红屋: 白线脚、转角八角阳台
+  redhouse(){const g=new Geo(),W=15,H=8.2;g.part=1;g.box(0,0,0,W,H,10,M.GATE,M.ROOF);g.part=2;g.box(0,0,.06,W+.2,.6,10.1,M.CWHITE);g.part=3;g.box(0,3.9,.08,W+.2,.35,10.2,M.CWHITE);g.part=4;g.box(0,H,.1,W+.6,.4,10.6,M.CWHITE);
+    for(let k=0;k<6;k++){const x=-4.6+k*2.3;g.louver(x,1.1,5.03,1.05,1.75,k%2?M.GREEN:M.DOOR,1,k===2);g.louver(x,4.8,5.03,1.05,1.9,M.GREEN,1,k===4);g.part++;g.box(x+1.15,.6,5.06,.22,H-.6,.14,M.CWHITE);}
+    g.part=200;const a=W/2+.8,b=5.9,r=3.2,y=H+.4,e=W/2-3.6;g.quad([-a,y,b],[a,y,b],[e,y+r,0],[-e,y+r,0],M.ROOF);g.quad([-a,y,-b],[a,y,-b],[e,y+r,0],[-e,y+r,0],M.ROOF);g.part=201;g.tri([a,y,b],[a,y,-b],[e,y+r,0],M.ROOF);g.tri([-a,y,b],[-a,y,-b],[-e,y+r,0],M.ROOF);
+    const cx=-W/2-.2,cz=4.6,O=(q,R,Y)=>[cx+Math.cos(q/8*TAU+.39)*R,Y,cz+Math.sin(q/8*TAU+.39)*R];
+    for(let q=0;q<8;q++){g.part=210+q;const m=(q%2)?M.CWHITE:M.GATE;g.quad(O(q,2.3,3.7),O(q+1,2.3,3.7),O(q+1,2.3,4.1),O(q,2.3,4.1),M.CWHITE);g.quad(O(q,2.2,4.1),O(q+1,2.2,4.1),O(q+1,2.2,5.1),O(q,2.2,5.1),m);g.tube([O(q,2.15,q%2?0:4.1),O(q,2.15,H+.2)],.15,M.CWHITE,5);g.part=220+q%2;g.tri(O(q,2.75,H+.2),O(q+1,2.75,H+.2),[cx,H+2.9,cz],M.ROOF);g.part=230;g.quad(O(q,2.6,H-.3),O(q+1,2.6,H-.3),O(q+1,2.6,H+.2),O(q,2.6,H+.2),M.CWHITE);}
+    g.part=232;g.tube([[cx,H+2.7,cz],[cx,H+4,cz]],t=>lerp(.12,.02,t),M.CWHITE,5);return g;},
+  hut:()=>kampung({wall:M.WOOD,sh:M.DOOR,roof:M.ROOF}),hut1:()=>kampung({wall:M.CWHITE,sh:M.BLUE,roof:M.WALL2}),hut2:()=>kampung({wall:M.WALL3,sh:M.CWHITE,roof:M.GREY}),
+  // 奎笼: 海上木桩平台, 棚屋、吊网和栈桥
+  kelong(){const g=new Geo();for(let x=-9;x<=9;x+=3)for(const z of[-4,0,4]){g.part=1;g.tube([[x,-1,z],[x+.1,2.4+(z&&x%2?1:0),z]],.13,M.TRUNK,4);}g.part=2;g.box(0,2,0,19,.22,9,M.WOOD);for(let k=0;k<6;k++){g.part=3+k%2;g.box(-7.9+k*3.16,2.22,0,3.05,.03,8.9,M.WOOD);}
+    g.part=6;g.box(-3.5,2.25,-.6,7.5,2.3,5,M.WALL3);g.part=7;g.gableX(-3.5,4.5,-.6,8.6,6.2,1.7,M.GREY,M.WALL3);g.part=11;g.box(5,2.25,-1.4,4,2,3,M.WOOD);g.part=12;g.gableX(5,4.2,-1.4,4.8,3.9,1.2,M.ROOF,M.WOOD);g.part=15;g.rect(-5.4,2.9,1.93,1.2,1.1,M.WINLIT);g.part=16;g.rect(-2.6,2.25,1.93,1,2,M.DOOR);
+    for(const x of[2.5,8]){g.part=17;g.tube([[x,2,4],[x+(x<5?-1.6:1.6),6.4,6]],.07,M.TRUNK,4);}g.part=18;g.tube([[.9,6.4,6],[9.6,6.4,6]],.05,M.TRUNK,4);g.part=19;g.quad([1.6,1.2,5.4],[9,1.2,5.4],[9.4,4.6,6],[1.2,4.6,6],M.GREY);for(let k=0;k<12;k++){g.part=20;const x=10.5+k*2;g.tube([[x,-1,0],[x,2.1,0]],.09,M.TRUNK,4);}g.part=21;g.box(21,1.95,0,23,.14,1.3,M.WOOD);return g;},
+  // 渔船: 高翘船头, 驾驶棚, 蓝红线条
+  boat2(){const g=new Geo(),S=[[-3.4,.75,.95],[-1.5,.95,.7],[.8,1.05,.72],[2.6,.75,1.05],[4,.06,1.75]];for(let k=0;k<4;k++){const[a,w,y]=S[k],[b,v,u]=S[k+1];for(const e of[1,-1]){g.part=1;g.quad([e*w*.6,-.3,a],[e*v*.6,-.3,b],[e*v*.92,u*.55,b],[e*w*.92,y*.55,a],M.BLUE);g.part=2;g.quad([e*w*.92,y*.55,a],[e*v*.92,u*.55,b],[e*v,u*.85,b],[e*w,y*.85,a],M.CWHITE);g.part=3;g.quad([e*w,y*.85,a],[e*v,u*.85,b],[e*v,u,b],[e*w,y,a],M.RED);}g.part=4;g.quad([-w*.95,y*.8,a],[w*.95,y*.8,a],[v*.95,u*.8,b],[-v*.95,u*.8,b],M.WOOD);}g.part=5;g.quad([-.75,0,-3.4],[.75,0,-3.4],[.75,.95,-3.4],[-.75,.95,-3.4],M.CWHITE);
+    g.part=6;g.box(0,.6,-1.7,1.3,1.6,1.9,M.CWHITE);g.part=7;g.box(0,2.2,-1.5,1.7,.1,2.7,M.GREEN);g.part=8;g.rect(0,1.35,-.74,1,.6,M.WINDOW);g.part=9;g.tube([[0,.7,1],[0,3.6,1]],.05,M.TRUNK,4);g.tube([[0,3.4,1],[0,1.5,3.4]],.025,M.POLE,3);g.part=10;g.tri([0,3.5,1],[0,3,1],[.02,3.25,.2],M.RED);return g;},
+  // 路边摊: 遮阳伞、推车、塑料椅
+  stall(){const g=new Geo();g.part=1;g.box(0,.35,0,2.6,.85,1.1,M.GREY);g.part=2;g.box(0,1.2,-.2,2.5,.55,.6,M.GLASS);g.part=3;g.box(0,.45,.58,2.4,.6,.04,M.RED);for(const x of[-.9,.9]){g.part=4;g.tube([[x-.06,.32,.6],[x+.06,.32,.6]],.3,M.BLACK,8,1);}g.part=5;g.tube([[0,0,-.1],[0,3,-.1]],.045,M.POLE,4);
+    for(let k=0;k<8;k++){g.part=6+k%2;const a=k/8*TAU,b=(k+1)/8*TAU;g.tri([Math.cos(a)*2,2.45,Math.sin(a)*2-.1],[Math.cos(b)*2,2.45,Math.sin(b)*2-.1],[0,3.15,-.1],k%2?M.CWHITE:M.AWNING);}for(const[x,z,c]of[[-2.4,.9,M.RED],[-1.9,2,M.BLUE],[2.3,1.2,M.RED]]){g.part=9;g.box(x,.4,z,.42,.05,.42,c);g.box(x,.45,z-.2,.42,.45,.05,c);for(const e of[-.17,.17]){g.box(x+e,0,z-.17,.05,.4,.05,c);g.box(x+e,0,z+.17,.05,.4,.05,c);}}g.part=11;g.tube([[-2.1,.7,1.45],[-2.1,.74,1.45]],.5,M.CWHITE,9,1);g.tube([[-2.1,0,1.45],[-2.1,.7,1.45]],.05,M.POLE,4);return g;},
+  // 新柔捷运高架: 一节 12 米
+  rts(){const g=new Geo();g.part=1;g.tube([[0,-2,0],[0,9,0]],1,M.CWHITE,8);g.part=2;g.quad([-1,8,.9],[1,8,.9],[3.3,10.4,.9],[-3.3,10.4,.9],M.CWHITE);g.quad([-1,8,-.9],[1,8,-.9],[3.3,10.4,-.9],[-3.3,10.4,-.9],M.CWHITE);for(const e of[-1,1])g.quad([e,8,.9],[e,8,-.9],[e*3.3,10.4,-.9],[e*3.3,10.4,.9],M.CWHITE);g.part=3;g.box(0,10.4,0,5,1.3,12.1,M.CWHITE);g.part=4;g.box(0,11.7,0,8,.3,12.1,M.CWHITE);for(const x of[-3.9,3.9]){g.part=5;g.box(x,12,0,.16,1,12.1,M.CWHITE);}return g;},
+  train(){const g=new Geo();g.part=1;g.box(0,.5,0,2.7,1,17.6,M.RED);g.part=2;g.box(0,1.5,0,2.8,1.9,17.6,M.CWHITE);g.part=3;g.box(0,3.4,0,2.3,.35,17,M.GREY);for(const x of[-1.42,1.42]){for(let k=0;k<4;k++){g.part=4+k;const z=-6.6+k*4.4;g.quad([x,1.9,z-1.4],[x,1.9,z+1.4],[x,2.95,z+1.4],[x,2.95,z-1.4],M.GLASS);g.part=8+k;g.quad([x,.6,z+1.65],[x,.6,z+2.75],[x,3.1,z+2.75],[x,3.1,z+1.65],M.BLUE);}}for(const z of[-8.83,8.83]){g.part=13;g.rect(0,1.9,z,2.2,1.2,M.BLACK);g.part=14;g.rect(-.9,1,z,.5,.22,M.HEAD);g.rect(.9,1,z,.5,.22,M.HEAD);}return g;},
+  // 岔路分流鼻端: 黄黑防撞桶
+  nose(){const g=new Geo();for(let k=0;k<3;k++){g.part=1+k*3;const z=-.6+k*1.3,r=.42+k*.1;g.tube([[0,0,z],[0,.45,z]],r,M.YELLOW,9);g.part=2+k*3;g.tube([[0,.45,z],[0,.75,z]],r,M.BLACK,9);g.part=3+k*3;g.tube([[0,.75,z],[0,1.15,z]],r,M.YELLOW,9,1);}g.part=12;g.tube([[0,1.1,1.6],[0,2.4,1.6]],.06,M.POLE,5);g.part=13;g.quad([0,1.9,1.5],[.8,2.7,1.5],[0,3.5,1.5],[-.8,2.7,1.5],M.YELLOW);for(const e of[-1,1]){g.part=15+e;g.tri([e*.5,2.7,1.48],[e*.12,3,1.48],[e*.12,2.4,1.48],M.BLACK);}return g;},
+  chevR:()=>chev(1),chevL:()=>chev(-1),
+  // 坑洞: 碎裂的边, 深色底
+  hole(){const g=new Geo(),n=11,P=(k,r,y)=>{const a=k%n/n*TAU,q=r*(.78+.44*hash(k%n*3.3));return[Math.cos(a)*q*.9,y,Math.sin(a)*q*1.15];};for(let k=0;k<n;k++){g.part=1;g.quad(P(k,1.12,.01),P(k+1,1.12,.01),P(k+1,.8,.035),P(k,.8,.035),M.GREY);g.part=2;g.tri([0,.02,0],P(k,.8,.04),P(k+1,.8,.04),M.BLACK);}g.part=3;for(let k=0;k<4;k++){const a=k*1.7+.5,c=Math.cos(a),s=Math.sin(a);g.quad([c,.02,s],[c*1.75-.1*s,.02,s*1.75],[c*1.75+.1*s,.02,s*1.75+.05],[c*1.02-s*.1,.02,s+c*.1],M.BLACK);}return g;},
+  // 霓虹城: 悬浮全息柱、数据拱门、分段发光塔
+  holo(){const g=new Geo();g.part=1;g.tube([[0,0,0],[0,.5,0]],t=>lerp(.7,.5,t),M.POLE,8,1);g.part=2;g.tube([[0,.5,0],[0,.62,0]],.42,M.NEON2,8,1);for(let k=0;k<4;k++){g.part=3+k;const y=1.5+k*.95,r=.9-k*.12,Q=[];for(let j=0;j<=6;j++){const a=j/6*TAU+k*.5;Q.push([Math.cos(a)*r,y,Math.sin(a)*r]);}g.tube(Q,.06,k%2?M.NEON1:M.NEON2,4);}g.part=8;g.tri([0,5.6,0],[.45,4.9,0],[-.45,4.9,0],M.NEON2);g.tri([0,4.2,0],[.45,4.9,0],[-.45,4.9,0],M.NEON1);g.tri([0,5.6,0],[0,4.9,.45],[0,4.9,-.45],M.NEON2);g.tri([0,4.2,0],[0,4.9,.45],[0,4.9,-.45],M.NEON1);return g;},
+  ringway(){const g=new Geo(),P=[[-9.7,0,0],[-11.2,4.6,0],[-7.6,9.4,0],[7.6,9.4,0],[11.2,4.6,0],[9.7,0,0]];g.part=1;g.tube(P,.5,M.WALL4,4);for(const z of[-.55,.55]){g.part=2;g.tube(P.map(p=>[p[0]*.955,p[1]*.965,z]),.09,M.NEON2,4);}for(let k=0;k<5;k++){g.part=4+k%2;g.box(-4.8+k*2.4,9.75,0,1.7,.5,.5,k%2?M.NEON1:M.NEON2);}return g;},
+  tower2(){const g=new Geo();[[1,0,.62],[.78,.62,.24],[.5,.86,.14]].forEach(([w,y,h],k)=>{g.part=1+k;g.box(0,y,0,w,h,w,M.BODY,M.ROOF);g.part=5+k;g.box(0,y+h-.006,0,w+.03,.008,w+.03,k%2?M.NEON1:M.NEON2);});for(const x of[-.505,.505])for(const z of[-.505,.505]){g.part=9;g.box(x,0,z,.025,.62,.025,x*z>0?M.NEON2:M.NEON1);}g.part=11;g.tube([[0,1,0],[0,1.22,0]],t=>lerp(.02,.004,t),M.NEON1,4);return g;},
+});
+function chev(d){const g=new Geo();for(const x of[-.7,.7]){g.part=1;g.box(x,0,0,.1,1.2,.1,M.POLE);}g.part=2;g.box(0,1,0,2.1,1.25,.08,M.YELLOW);for(const o of[-.5,.35]){g.part=o<0?3:4;const X=x=>d*(x+o);for(const e of[1,-1])g.quad([X(-.25),1.625+e*.52,-.06],[X(.08),1.625+e*.52,-.06],[X(.5),1.625,-.06],[X(.17),1.625,-.06],M.BLACK);}return g;}
+
 
 /* ===== 3.5 车库里的六台车 =====
    车身是两摞"横切环": 下半身 (门槛到腰线, 再收成引擎盖和尾箱盖) 和座舱 (腰线到车顶)。
@@ -942,9 +1062,11 @@ void main(){
      else if(x>0.||ax<12.5){m=M_GROUND2;vec2 c=vUV/vec2(2.4);if(fw.y<.15&&mod(floor(c.x)+floor(c.y),2.)<1.)id=.63;}
      else if(vn(vUV*.06)>.62)m=M_LEAF2;}
    else if(st==4){m=x<-26.?M_GROUND2:M_GROUND;id=x<-26.?.7:.6;}
-   else{m=ax<16.?M_SHOULDER:M_GROUND;vec2 c=vUV/vec2(6.,8.);if(ax>16.&&fw.y<1.){vec2 q=abs(fract(c)-.5);if(max(q.x,q.y)>.485)m=M_GROUND2;}}
+   else{m=ax<16.?M_SHOULDER:M_GROUND;vec2 c=vUV/vec2(6.,8.);if(ax>16.&&fw.y<1.){vec2 q=abs(fract(c)-.5);if(max(q.x,q.y)>.485)m=M_GROUND2;}
+     // 人行道上的光带: 沿路流动的脉冲
+     if(abs(ax-11.6)<max(.09,fw.x*.6))m=fract(s/36.-uT*.55)<.3?M_NEON2:M_GROUND2;if(abs(ax-14.6)<max(.07,fw.x*.6))m=fract(s/52.+uT*.4)<.2?M_NEON1:M_GROUND2;}
   }
- }else if(m==M_TXV||m==M_TXH){float k=floor(vM.z+.5);vec2 q=m==M_TXV?(vec2(mod(k,8.),floor(k/8.))+vUV)*vec2(.125,.25):(vec2(mod(k,2.),floor(k/2.))+vUV)*vec2(.5,.125)+vec2(0,.5);
+ }else if(m==M_TXV||m==M_TXH){float k=floor(vM.z+.5);vec2 q=m==M_TXV?(vec2(mod(k,8.),floor(k/8.))+vUV)*vec2(.125,.125):(vec2(mod(k,2.),floor(k/2.))+vUV)*vec2(.5,.0625)+vec2(0,.25);
   bool on=texture(uTx,q).a>.5;float c=mod(k,3.);m=on?M_SIGN2:c<.5?M_GATE:c<1.5?M_SIGN:M_BLUE;id=.4;
  }else if(vM.w>2.5&&vM.w<3.5&&abs(N.y)<.5&&m!=M_ROOF){
   // 程序化窗格: 不同的窗 = 不同的部件号, 描边会自动勾出来
@@ -952,6 +1074,9 @@ void main(){
   float r=h21(q+vM.z*7.);
   if(f.x>.2&&f.x<.8&&f.y>.26&&f.y<.8&&vUV.y>1.){m=r>.58?M_WINLIT:M_WINDOW;if(vis>.3)id+=.31+r*.2;}
  }
+
+ // 叶丛: 近处用噪声分出深浅两层叶子, 描边会顺着勾出叶形
+ if((m==M_LEAF||m==M_LEAF2)&&uGround<.5){vec3 w=vP+uO;float q=vn(w.xz*1.9+w.y*vec2(1.3,-1.7));if(q>.6&&length(vP-uEye)<75.){m=m==M_LEAF?M_LEAF2:M_LEAF;id+=.21;}}
  float sh=1.;{vec4 l=uLVP*vec4(vP+N*.05,1);vec3 q=l.xyz*.5+.5;if(all(greaterThan(q,vec3(.01)))&&all(lessThan(q,vec3(.99)))){float a=0.;vec2 t=vec2(.0005);
    
 #if Q<1
@@ -1127,7 +1252,7 @@ void main(){vec2 p=1./uR;vec2 q=uv+(vec2(vn(vec2(uT*40.,1.)),vn(vec2(uT*40.,9.))
  o=vec4(c,1);}`};
 
 const WORDV=['咖啡','面包','茶室','药行','布庄','理发','洗衣','金饰','香料','杂货','裁缝','书局','甜品','肉骨茶','酒家','旅社'];
-const WORDH=['陈旭年文化街','JALAN TAN HIOK NEE','JALAN DHOBY','JALAN TRUS','KOPITIAM','柔佛古庙','WOODLANDS  1 KM','JOHOR BAHRU'];
+const WORDH=['陈旭年文化街','JALAN TAN HIOK NEE','JALAN DHOBY','JALAN TRUS','KOPITIAM','柔佛古庙','WOODLANDS  1 KM','JOHOR BAHRU','↖ PINTAS 0.8 KM','1928','RTS LINK','PINTAS 0.8 KM ↗','PASAR MALAM','TEH TARIK','↖ UTAMA 0.9 KM','JB SENTRAL','24 JAM','UTAMA 0.9 KM ↗','LADANG TEH','LINEA // 2050','柔佛新山','CHENDOL','IKAN BAKAR','KEDAI KOPI'];
 class Renderer{
   constructor(cv){
     const gl=this.gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
@@ -1138,7 +1263,7 @@ class Renderer{
       const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k.replace('[0]','')]=gl.getUniformLocation(p,k);}return{p,u};};
     this.mk=P;this.noise=this.tex(gl.RGBA8,512,512,gl.LINEAR,noiseTex());for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.REPEAT);this.P={instD:P(SRC.instV,SRC.depF),gndD:P(SRC.gndV,SRC.depF),br:P(SRC.quadV,SRC.brF)};
     this.empty=gl.createVertexArray();this.mesh={};this.inst={};
-    for(const k in MESH){const g=MESH[k]();this.mesh[k]=this.upload(g.v,g.i,true);this.inst[k]={a:new Float32Array(12*64),n:0};}
+    for(const k in MESH)if(!/^[nw]_/.test(k))this.make(k);   // 车库的车造起来慢, 用到哪台才造哪台
     this.words=this.atlas();this.pal=this.tex(gl.RGBA8,128,8,gl.NEAREST,buildPalette());
     const ei=gl.getExtension('WEBGL_debug_renderer_info');this.gpu=ei?gl.getParameter(ei.UNMASKED_RENDERER_WEBGL):'';
     // 集成显卡和手机从低档起步, 独显从高档起步; 之后按实测帧率自动调
@@ -1148,11 +1273,11 @@ class Renderer{
   // -1 极速 / 0 流畅 / 1 清晰 / 2 华丽。极速与流畅共用着色器, 切换时不用现场编译
   setTier(q){const gl=this.gl,sq=Math.max(0,q);this.tier=q;const d=x=>x.replace('//Q','#define Q '+sq);const c=this.progs[sq]||(this.progs[sq]={inst:this.mk(SRC.instV,d(SRC.geoF)),gnd:this.mk(SRC.gndV,d(SRC.geoF)),comp:this.mk(SRC.quadV,d(SRC.compF)),out:this.mk(SRC.quadV,d(SRC.outF))});Object.assign(this.P,c);
     const z=[768,1024,1536,2048][q+1];if(z!==this.shZ){this.shZ=z;if(this.sh){gl.deleteTexture(this.sh);gl.deleteFramebuffer(this.fSh);}this.sh=this.tex(gl.DEPTH_COMPONENT24,z,z,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);this.fSh=this.fbo([],this.sh);}
-    this.maxPx=[.5e6,.75e6,1.9e6,3.3e6][q+1];this.scale=[1,1,1,1.25][q+1];}
+    this.maxPx=[.46e6,.68e6,1.9e6,3.3e6][q+1];this.scale=[1,1,1,1.25][q+1];}
   tex(f,w,h,flt,data){const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);if(data)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
     for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t;}
   // 街招字库: 用系统字体画进一张贴图
-  atlas(){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
+  atlas(){const c=document.createElement('canvas');c.width=1024;c.height=2048;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
     WORDV.forEach((w,i)=>{const X=i%8*128+64,Y=(i>>3)*256;[...w].forEach((q,k)=>{x.font=`700 ${w.length>2?78:104}px "KaiTi","STKaiti","Microsoft YaHei",serif`;x.fillText(q,X,Y+256*(k+.5)/w.length);});});
     WORDH.forEach((w,i)=>{let z=92;const f=()=>x.font=`700 ${z}px "KaiTi","Bahnschrift","Microsoft YaHei",sans-serif`;f();while(x.measureText(w).width>480){z-=4;f();}x.fillText(w,i%2*512+256,512+(i>>1)*128+66);});
     const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);return t;}
@@ -1176,9 +1301,10 @@ class Renderer{
     this.f=[this.fbo([t[0],t[1]],t[2]),this.fbo([t[3]]),this.fbo([t[4]]),this.fbo([t[5]])];return true;}
   // 把一位玩家的车漆写进调色板第 n 组
   paint(n,s){const c=this.pc||(this.pc=[]);if(c[n]===s)return;c[n]=s;const gl=this.gl,d=new Uint8Array(4*8*4);for(let t=0;t<8;t++)for(let i=0;i<4;i++)d.set([...hex(paintC(s,i)),0],(t*4+i)*4);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.pal);gl.texSubImage2D(gl.TEXTURE_2D,0,PSLOT+n*4,0,4,8,gl.RGBA,gl.UNSIGNED_BYTE,d);}
+  make(k){if(this.mesh[k])return;const g=MESH[k]();this.mesh[k]=this.upload(g.v,g.i,true);this.inst[k]={a:new Float32Array(12*64),n:0,ns:0};}
   begin(){for(const k in this.inst)this.inst[k].n=this.inst[k].ns=0;}
   shadowMark(){for(const k in this.inst)this.inst[k].ns=this.inst[k].n;}      // 之后加入的物件不投影子
-  add(k,x,y,z,yaw,sx,sy,sz,pitch,roll,mat,id,ex){const q=this.inst[k];if((q.n+1)*12>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;}const a=q.a;let o=q.n++*12;
+  add(k,x,y,z,yaw,sx,sy,sz,pitch,roll,mat,id,ex){if(!this.inst[k])this.make(k);const q=this.inst[k];if((q.n+1)*12>q.a.length){const b=new Float32Array(q.a.length*2);b.set(q.a);q.a=b;}const a=q.a;let o=q.n++*12;
     a[o++]=x;a[o++]=y;a[o++]=z;a[o++]=yaw;a[o++]=sx;a[o++]=sy;a[o++]=sz;a[o++]=pitch;a[o++]=roll;a[o++]=mat;a[o++]=id;a[o]=ex;}
   addMany(k,arr){const q=this.inst[k],need=q.n*12+arr.length;if(need>q.a.length){let l=q.a.length;while(l<need)l*=2;const b=new Float32Array(l);b.set(q.a);q.a=b;}q.a.set(arr,q.n*12);q.n+=arr.length/12;}
   bind(p,texs){const gl=this.gl;gl.useProgram(p.p);texs&&texs.forEach(([n,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(p.u[n],i);});return p.u;}
@@ -1204,7 +1330,7 @@ class Renderer{
     gl.uniform2f(u.uR,this.w,this.h);gl.uniform1f(u.uT,s.time%100);gl.uniform1f(u.uSpeed,s.speedFx);gl.uniform1f(u.uHit,s.hit);gl.uniform1f(u.uDark,s.dark);gl.uniform1f(u.uAsp,this.W/this.H);gl.uniform1f(u.uFade,s.fade);gl.uniform4fv(u.uSplat,this.splats);gl.uniform3fv(u.uInk,s.ink);tri();
     gl.bindVertexArray(null);}
 }
-const NOSH={halo:1,under:1,flame:1,ringH:1,ringM:1,ringC:1,blob:1,pad:1,bird:1};
+const NOSH={hole:1,halo:1,under:1,flame:1,ringH:1,ringM:1,ringC:1,blob:1,pad:1,bird:1};
 // 一章的配色 -> 着色器用的 8 个 vec4
 function themeVec(i,yaw){const c=CH[i],y=c.sunYaw+(c.mode==='side'?yaw:0),ce=Math.cos(c.sunEl);
   const s=[Math.sin(y)*ce,Math.sin(c.sunEl),-Math.cos(y)*ce];
@@ -1216,28 +1342,33 @@ const VIA={x:-27,h:10};
 class World{
   constructor(R){this.R=R;this.base=0;this.chunks=new Map();this.reset();}
   reset(seed){this.sd=seed===undefined?Math.random()*1e9|0:seed;for(const c of this.chunks.values())this.R.free(c);this.chunks.clear();this.jobs=new Map();
-    this.P=[];this.gates=[0];this.k=[];this.h=0;this.x=0;this.z=0;this.seed=this.sd%1000;for(let i=0;i<NCH*2;i++)this.extend();}
+    this.P=[];this.gates=[0];this.forks=[];this.k=[];this.h=0;this.x=0;this.z=0;this.seed=this.sd%1000;for(let i=0;i<NCH*2;i++)this.extend();}
   sid(c){return ORDER[(c+this.base)%NCH];}                 // 第 c 章用哪个场景样式
   // 逐章生成: 弯道曲率两端缓入缓出, 朝向始终限制在 ±60° 内, 所以赛道不会打结
   extend(){return seeded(mulberry(this.sd+this.gates.length*7919),()=>this.ext());}
   ext(){const g=this.gates.length-1,sty=this.sid(g),c=CH[sty],s0=this.gates[g],n=c.len/STEP,ks=new Float32Array(n);
-    let s=90,h=this.h;
-    if(c.mode!=='side')while(s<c.len-170){const len=rand(130,250),rad=c.mode==='top'?rand(330,520):sty===6?rand(620,900):rand(210,420),want=h>.35?-1:h<-.35?1:(RNG()<.5?-1:1);
-      const pk=want/rad;for(let q=0;q<len;q+=STEP){const i=((s+q)/STEP)|0;if(i<n)ks[i]=pk*Math.pow(Math.sin(q/len*PI),1.2);}h+=pk*len*.6;s+=len+rand(30,150);}
+    let s=90,h=this.h;const tight=lerp(1.2,.72,g/(g+8));
+    if(c.mode!=='side')while(s<c.len-170){const rad=c.mode==='top'?rand(300,480):sty===6?rand(420,640):rand(135,290)*tight,len=rand(110,clamp(rad*1.15,120,250)),want=h>.35?-1:h<-.35?1:(RNG()<.5?-1:1);
+      const pk=want/rad;for(let q=0;q<len;q+=STEP){const i=((s+q)/STEP)|0;if(i<n)ks[i]=pk*Math.pow(Math.sin(q/len*PI),1.2);}h+=pk*len*.6;s+=len+rand(10,85);}
     else{let e=this.h;}
-    const amp=[2.2,1.0,0,4.6,1.1,1.4,.5,2.6][sty];
+    // 岔路: 一条路分成左右两条再合回来。hard 是近路那一侧 (车多), 另一侧是大路
+    {const a=s0+(g?rand(560,760):rand(860,940)),f={a,b:a+rand(430,540),hard:RNG()<.5?-1:1};this.forks[g]=c.mode==='chase'&&sty!==6&&(g===0||RNG()<.85)?f:null;}
+    const F=this.forks[g],amp=[2.2,1.0,0,4.6,1.1,1.4,.5,2.6][sty];
     for(let i=0;i<n;i++){const s=s0+i*STEP,e=smooth(0,120,i*STEP)*smooth(0,120,c.len-i*STEP);
       const y=amp*e*(Math.sin(s*.0105+this.seed)+.45*Math.sin(s*.0231+this.seed*2)+.2);
-      this.P.push([this.x,y,this.z,this.h,ks[i]]);this.h+=ks[i]*STEP;this.x+=Math.sin(this.h)*STEP;this.z-=Math.cos(this.h)*STEP;}
+      this.P.push([this.x,y,this.z,this.h,ks[i],F?8*smooth(F.a,F.a+140,s)*smooth(F.b,F.b-140,s):0]);this.h+=ks[i]*STEP;this.x+=Math.sin(this.h)*STEP;this.z-=Math.cos(this.h)*STEP;}
     this.gates.push(s0+c.len);}
   ch(s){let i=0;while(i<this.gates.length-2&&s>=this.gates[i+1])i++;return Math.max(0,i);}
+  fork(s){return this.forks[this.ch(s)];}
+  split(s){if(s<0)return 0;const f=s/STEP,i=f|0,a=this.P[i],b=this.P[i+1];return a&&b?lerp(a[5],b[5],f-i):0;}   // 两条岔路各自往外挪了多少米
   // 赛道坐标 (里程 s, 横向 x, 离地 y) -> 世界坐标
   at(s,x=0,y=0,o={}){while(s>this.gates[this.gates.length-1]-1600)this.extend();
     let a,b,t;if(s<0){a=this.P[0];o.x=a[0]+Math.sin(a[3])*s+Math.cos(a[3])*x;o.y=a[1]+y;o.z=a[2]-Math.cos(a[3])*s+Math.sin(a[3])*x;o.h=a[3];o.k=0;o.g=0;return o;}
     const f=s/STEP,i=f|0;t=f-i;a=this.P[i];b=this.P[i+1];const c=this.P[Math.max(0,i-1)],d=this.P[i+2]||b;
     const h=a[3]+(b[3]-a[3])*t,H=(q0,q1,q2,q3)=>.5*(2*q1+(q2-q0)*t+(2*q0-5*q1+4*q2-q3)*t*t+(3*q1-q0-3*q2+q3)*t*t*t);
     o.x=lerp(a[0],b[0],t)+Math.cos(h)*x;o.y=H(c[1],a[1],b[1],d[1])+y;o.z=lerp(a[2],b[2],t)+Math.sin(h)*x;o.h=h;o.k=lerp(a[4],b[4],t);
-    o.g=Math.atan2(lerp(b[1]-c[1],d[1]-a[1],t),2*STEP);return o;}
+    o.g=Math.atan2(lerp(b[1]-c[1],d[1]-a[1],t),2*STEP);
+    if(x&&(a[5]||b[5])){const e=clamp(x/.8,-1,1),q=e*lerp(a[5],b[5],t);o.x+=Math.cos(h)*q;o.z+=Math.sin(h)*q;o.h+=e*Math.atan(lerp(b[5]-c[5],d[5]-a[5],t)/(2*STEP));}return o;}
   // 高架引道: w = 横向并过去的程度, y = 桥面高度
   via(s){const G=this.gates,c=this.ch(s),side=q=>q>=0&&CH[this.sid(q)].mode==='side';let w=0,y=0;const up=d=>[smooth(-190,-80,d),smooth(-150,40,d)];
     if(side(c)){const a=c?up(s-G[c])[1]:1,b=up(G[c+1]-s)[1];w=1;y=VIA.h*Math.min(a,b);}else if(side(c+1)){const q=up(s-G[c+1]);w=q[0];y=VIA.h*q[1];}else if(side(c-1)){const q=up(G[c]-s);w=q[0];y=VIA.h*q[1];}return{w,y};}
@@ -1253,23 +1384,25 @@ class World{
       case 7:return x>0?-3.2*smooth(8,10.5,a):smooth(16,70,a)*(13+5*n);
       default:return smooth(90,250,a)*6*n;}}
   // 生成器: 可以在任意一步停下, 下一帧接着建
-  *build(i){const s0=i*CHUNK,v=[],id=[],X=[-250,-150,-100,-68,-46,-30,-20,-13,-9.6,-8.15,-7.4,-3.7,0,3.7,7.4,8.15,9.6,13,20,30,46,68,100,150,250];
+  *build(i){const s0=i*CHUNK,v=[],id=[],X=[-250,-150,-100,-68,-46,-30,-20,-13,-9.6,-8.15,-7.4,-3.7,-.001,.001,3.7,7.4,8.15,9.6,13,20,30,46,68,100,150,250];
     const rows=CHUNK/STEP,nX=X.length,o={};
     const hgt=(x,s)=>{const c=this.ch(s),e=this.gates[c+1],b=this.gates[c],w=60;let y=this.terr(this.sid(c),x,s);
       if(e-s<w)y=lerp(y,this.terr(this.sid(c+1),x,s),.5*smooth(w,0,e-s)+0);if(s-b<w&&c>0)y=lerp(this.terr(this.sid(c-1),x,s),y,.5+.5*smooth(0,w,s-b));
       const ax=Math.abs(x);if(x<-9)y=this.carve(x,s,y);const ramp=x<0&&(q=>q>.01&&q<.6)(this.via(s).w);return y+(ax>7.4&&ax<9&&!ramp?.13:0);};
     // 每章的地面样式必须整段一致, 所以跨章的块在门处拆成两组顶点
-    const row=(s,st)=>{for(let j=0;j<nX;j++){this.at(s,0,0,o);const lim=o.k?.82/Math.abs(o.k):1e9,x=o.k*X[j]>0?clamp(X[j],-lim,lim):X[j],y=hgt(X[j],s);
+    const row=(s,st)=>{const D=this.split(s);for(let j=0;j<nX;j++){this.at(s,0,0,o);const lim=o.k?.82/Math.abs(o.k):1e9,X1=X[j]+Math.sign(X[j])*D,x=o.k*X1>0?clamp(X1,-lim,lim):X1,y=hgt(X[j],s);
         const dx=(hgt(X[j]+1.5,s)-hgt(X[j]-1.5,s))/3,ds=(hgt(X[j],s+2)-hgt(X[j],Math.max(0,s-2)))/4+Math.tan(o.g),R=[Math.cos(o.h),0,Math.sin(o.h)],F=[Math.sin(o.h),0,-Math.cos(o.h)];
         const n=Math.abs(X[j])<9?norm([-F[0]*ds,1,-F[2]*ds]):norm([-R[0]*dx-F[0]*ds,1,-R[2]*dx-F[2]*ds]);
-        v.push(o.x+R[0]*x,o.y+y,o.z+R[2]*x,...n,st,0,x,s);}};
+        v.push(o.x+R[0]*x,o.y+y,o.z+R[2]*x,...n,st,0,X[j],s);}};
+    const mid=nX/2-1;
     let base=0;for(let r=0;r<rows;r++){const s=s0+r*STEP,st=this.sid(this.ch(s+.1));row(s,st);row(s+STEP,st);
-      for(let j=0;j<nX-1;j++){const a=base+j,b=a+nX;id.push(a,a+1,b+1,a,b+1,b);}base+=nX*2;if(r%2)yield;}
+      for(let j=0;j<nX-1;j++){if(j===mid&&(this.split(s)||this.split(s+STEP)))continue;const a=base+j,b=a+nX;id.push(a,a+1,b+1,a,b+1,b);}base+=nX*2;
+      if(this.split(s)||this.split(s+STEP)){for(const q of[s,s+STEP]){const D=this.split(q);this.at(q,0,0,o);for(const e of[-D,D])v.push(o.x+Math.cos(o.h)*e,o.y+Math.min(.16,D*.3),o.z+Math.sin(o.h)*e,0,1,0,st,0,-11,q);}id.push(base,base+1,base+3,base,base+3,base+2);base+=4;}if(r%2)yield;}
     const C=this.R.upload(new Float32Array(v),id,false);C.s=s0;C.props={};const rng=mulberry(this.sd+i*104729);for(let q=0;q<CHUNK;q+=8){seeded(rng,()=>this.props(C,s0,q,q+8));if(q%16)yield;}
     for(const k in C.props)C.props[k]=new Float32Array(C.props[k]);return C;}
   props(C,s0,q0,q1){
-    const put=(k,s,x,o={})=>{if(x<-9&&k!=='blob'&&k!=='twin'){const v=this.via(s);if(v.w>.02&&Math.abs(x-lerp(-7,VIA.x,v.w))<(k==='palm'||k==='tree'?7.5:k==='villa'||k==='hut'||k==='shop'?9.5:5))return;}const c=this.sid(this.ch(s)),p=this.at(s,x),y=o.y!==undefined?o.y:x<-9?this.carve(x,s,this.terr(c,x,s)):this.terr(c,x,s),q=o.s||1;
-      (C.props[k]||(C.props[k]=[])).push(p.x,p.y+y+(o.up||0),p.z,p.h+(o.yaw||0),o.sx||q,o.sy||q,o.sz||q,0,0,o.mat||0,o.id!==undefined?o.id:rand(100),o.ex!==undefined?o.ex:(x>0?1:0));};
+    const put=(k,s,x,o={})=>{if(x<-9&&k!=='blob'&&k!=='twin'){const v=this.via(s);if(v.w>.02&&Math.abs(x-lerp(-7,VIA.x,v.w))<(/^(palm|tree|pine|banana)/.test(k)?8:/^(villa|hut|shop|kelong)/.test(k)?10:5))return;}const c=this.sid(this.ch(s)),p=this.at(s,x),y=o.y!==undefined?o.y:x<-9?this.carve(x,s,this.terr(c,x,s)):this.terr(c,x,s),q=o.s||1;
+      (C.props[k]||(C.props[k]=[])).push(p.x,p.y+y+(o.up||0),p.z,p.h+(o.yaw||0),o.sx||q,o.sy||q,o.sz||q,o.up&&o.sz>4?p.g:0,0,o.mat||0,o.id!==undefined?o.id:rand(100),o.ex!==undefined?o.ex:(x>0?1:0));};
     for(let s=s0+q0;s<s0+q1;s+=4){
       const c=this.ch(s),st=this.sid(c),G=this.gates,into=s-G[c],left=G[c+1]-s;
       if(into===240&&st===1){put('arch',s,0,{y:0,ex:0});put('signH',s,0,{y:9,sx:2.1,sy:1.4,sz:5.4,id:0,ex:0});}if(into<4)put(c%NCH===0||c===this.goal?'finish':'gate',G[c]+.01,0,{y:0,ex:0});
@@ -1279,44 +1412,56 @@ class World{
         const add=(dx,dy,sx,sy,sz,mat,pp)=>{const h=a.h+yw;L.push(m.x+Math.cos(h)*dx,yy+dy,m.z+Math.sin(h)*dx,h,sx,sy,sz,pp===undefined?pt:pp,0,mat,30+dx,4);};
         add(0,-.38,7.4,.6,ln,M.ROAD);add(-3.6,.14,.3,.7,ln,M.CURBA);if(x<-14.6)add(3.6,.14,.3,.7,ln,M.CURBA);if(vi.y>2.4&&s%16===0)add(0,-vi.y/2-3.4,1.5,vi.y+5.6,1.5,M.POLE,0);}
       if(st!==1&&st!==2)for(const sd of[-1,1]){if((st===4&&sd>0)||(sd<0&&vm))continue;put('cube',s+2,sd*8.75,{y:0,up:.72,sx:.1,sy:.3,sz:4.02,mat:M.RAIL,ex:0});put('cube',s,sd*8.85,{y:0,up:.36,sx:.14,sy:.74,sz:.14,mat:M.POLE,ex:0});}
+      const sp=this.split(s),fk=this.forks[c],fd=fk?s-fk.a:-1e9,nr=q=>fd>=q&&fd<q+4;
+      if(sp>.35)for(const e of[-1,1])put('cube',s+2,e*.82,{y:0,up:.34,sx:.24,sy:.36,sz:4.1,mat:s%8?M.CURBB:M.CURBA,ex:0});
+      if(nr(24))put('nose',s,0,{y:0,ex:0});
+      if(nr(-150)){const e=fk.hard;for(const q of[-1,1])put('signH',s,q*4.9,{y:6.2,s:1.9,id:q===e?(q<0?8:11):(q<0?14:17),ex:0});put('cube',s,0,{y:0,up:8.3,sx:19.4,sy:.25,sz:.3,mat:M.POLE,ex:0});for(const q of[-1,1])put('cube',s,q*9.6,{y:0,up:4.2,sx:.35,sy:8.4,sz:.35,mat:M.POLE,ex:0});}
+      // 分隔带: 越宽种得越满
+      if(sp>2.6&&s%8===0)for(const e of sp>6?[-1,1]:[0]){const big=s%24===0,k=big?(st===5?'holo':pick(st===1?['tree3','palm3','tree3']:st===3?['fern','pine','tree2']:st===5?['holo']:['palm','palm1','tree3'])):st===5?null:pick(['bush','bush2']);if(!k)continue;
+        const w=e*(sp*.42)+(RNG()-.5)*(sp-2)*.3,q=big?.85:rand(.7,1.1),p=this.at(s,0);(C.props[k]||(C.props[k]=[])).push(p.x+Math.cos(p.h)*w,p.y+.1,p.z+Math.sin(p.h)*w,p.h+(st===5?0:rand(TAU)),q,q,q,0,0,0,rand(100),0);}
+      // 急弯外侧的箭头牌
+      const kv=this.at(s).k;if(Math.abs(kv)>1/260&&s%20===0&&!sp&&st!==2&&st!==4&&vi.w<.02)put(kv>0?'chevR':'chevL',s,-Math.sign(kv)*10.4,{});
       if(into<10||left<10)continue;
-      const R=(p)=>RNG()<p,sg=R(.5)?1:-1;
+      const R=(p)=>RNG()<p,sg=R(.5)?1:-1,yw=()=>({yaw:rand(TAU)}),TR=['tree','tree1','tree2'],PM=['palm','palm','palm1'],HT=['hut','hut1','hut2'];
       if(st===0){
-        if(s%24===0){put('palm',s,-rand(11.5,14),{yaw:rand(TAU),s:rand(.85,1.25)});if(R(.75))put('palm',s+rand(-6,6),rand(12,19),{yaw:rand(TAU),s:rand(.8,1.2)});}
-        if(R(.32))put('palm',s,-rand(18,60),{yaw:rand(TAU),s:rand(.9,1.5)});if(R(.3))put('bush',s,-rand(11,34),{s:rand(.7,1.5),yaw:rand(TAU)});
-        if(R(.05))put('hut',s,-rand(24,46),{yaw:PI/2+rand(-.4,.4),s:rand(1,1.4)});if(R(.06))put('boat',s,rand(50,170),{yaw:rand(TAU),s:rand(1.1,2.2),y:-3.3});
+        // 海岸: 椰林、甘榜屋、奎笼、渔船
+        if(s%24===0){put(pick(PM),s,-rand(11.5,14),{yaw:rand(TAU),s:rand(.85,1.25)});if(R(.75))put(pick(PM),s+rand(-6,6),rand(12,19),{yaw:rand(TAU),s:rand(.8,1.2)});}
+        if(R(.32))put(pick(['palm','palm1','palm','tree2','banana']),s,-rand(18,60),{yaw:rand(TAU),s:rand(.9,1.4)});if(R(.32))put(R(.35)?'bush2':'bush',s,-rand(11,34),{s:rand(.7,1.5),yaw:rand(TAU)});
+        if(s%44===0&&R(.6))put(pick(HT),s,-rand(24,36),{yaw:PI/2+rand(-.3,.3),s:rand(1,1.25)});if(R(.05))put('stall',s,rand(12.5,16),{yaw:-PI/2+rand(-.5,.5),s:1.1});
+        if(R(.07))put(R(.7)?'boat2':'boat',s,rand(46,150),{yaw:rand(TAU),s:rand(1.2,2),y:-3.3});if(s%340===170)put('kelong',s,rand(66,96),{yaw:rand(-.4,.4),s:1.25,y:-3.4});
         if(s%560===280)put('light',s,28,{s:1.5});
       }else if(st===1){
-        // 两排骑楼, 尺寸略有错落
-        // 地标占位: 古庙在左, 红屋在右; 其余是两三层骑楼混排, 招牌竖着挂出来
-        const tp=into>=760&&into<800,rh=into>=320&&into<340;
+        // 两排骑楼, 四种立面混排。地标占位: 古庙在左, 红屋在右
+        const tp=into>=760&&into<800,rh=into>=316&&into<344;
         if(into>=776&&into<780){put('temple',s,-26,{yaw:PI/2,s:1.25,ex:0});put('signH',s,-15.4,{yaw:PI/2,y:6.1,sx:1.5,sy:1.4,sz:1,id:5});}
-        if(into>=328&&into<332){put('shop2',s,21,{yaw:-PI/2,sx:2.5,sy:1.12,sz:1.1,mat:M.GATE});put('signH',s,14.9,{yaw:-PI/2,y:3.6,s:1.1,id:4});}
-        if(s%8===0)for(const sd of[-1,1]){if(!(sd<0&&tp)&&!(sd>0&&rh)){const three=R(.4);put(three?'shop2':'shop',s+4,sd*20,{yaw:sd>0?-PI/2:PI/2,sx:1.3,sy:three?rand(.85,1):rand(.95,1.25),sz:1,mat:pick([M.WALL1,M.WALL2,M.WALL3,M.WALL4,M.WALL1,M.CWHITE])});if(R(.62))put('signV',s+rand(1,7),sd*13.6,{y:rand(3.7,4.3),s:rand(1.05,1.4),id:rand(16)|0});}if(R(.5))put('tree',s,sd*rand(36,70),{s:rand(1.2,2.2)});}
+        if(into>=328&&into<332){put('redhouse',s,20.6,{yaw:-PI/2,s:1.1});put('signH',s-3,14.9,{yaw:-PI/2,y:3.9,s:.8,id:4});}
+        if(s%8===0)for(const sd of[-1,1]){if(!(sd<0&&tp)&&!(sd>0&&rh)){const k=pick(['shop','shop1','shop1','shop2','shop3']);put(k,s+4,sd*20,{yaw:sd>0?-PI/2:PI/2,sx:1.3,sy:rand(.94,1.08),sz:1,mat:pick([M.WALL1,M.WALL2,M.WALL3,M.WALL4,M.CWHITE,M.PINK,M.MINT]),id:pick([4,13,15,16,21,23])});if(R(.45))put('signV',s+rand(1,7),sd*13.6,{y:rand(3.9,4.4),s:rand(1.05,1.4),id:rand(16)|0});}if(R(.4))put(pick(TR),s,sd*rand(36,70),{...yw(),s:rand(1.1,1.8)});}
         if(s%180===60)put('signH',s,-10,{y:3.4,s:.62,id:1+((s/180|0)%3)}),put('cube',s,-10,{y:0,up:1.7,sx:.12,sy:3.4,sz:.12,mat:M.POLE});
-        if(s%48===0)put('lantern',s,0,{y:0,ex:0});if(s%32===16)put('lamp',s,sg*9.3,{yaw:sg>0?0:PI});if(R(.08))put('bush',s,sg*9.6,{s:.6});
+        if(s%48===0&&sp<.5)put('lantern',s,0,{y:0,ex:0});if(s%32===16)put('lamp',s,sg*9.3,{yaw:sg>0?0:PI});if(s%40===20)put(R(.5)?'palm3':'tree3',s,-sg*10.6,{...yw(),s:rand(.72,.95)});if(R(.09))put('bush2',s,sg*9.8,{s:.6});if(R(.05))put('stall',s,sg*11.6,{yaw:sg>0?-PI/2:PI/2});
       }else if(st===6){
-        if(s%12===0&&vi.w===0&&this.via(s+12).w===0)put('pipe',s+6,-15.6,{y:-.3,ex:0});if(s%36===0)for(const sd of[-1,1])put('lamp',s,sd*9.5,{yaw:sd>0?0:PI});
-        if(R(.05))put('boat',s,sg*rand(60,190),{yaw:rand(TAU),s:rand(1.2,2.4),y:-3.4});
+        // 长堤: 左边输水管, 右边是新柔捷运高架
+        if(s%12===0&&vi.w===0&&this.via(s+12).w===0)put('pipe',s+6,-15.6,{y:-.3,ex:0});if(s%12===0)put('rts',s+6,36,{y:-3.4,ex:0});if(s%36===0)for(const sd of[-1,1])put('lamp',s,sd*9.5,{yaw:sd>0?0:PI});
+        if(R(.05))put(R(.6)?'boat2':'boat',s,sg*rand(60,190),{yaw:rand(TAU),s:rand(1.2,2.2),y:-3.4});
         if(into===400||into===1000){put('signH',s,0,{y:6.3,s:2.2,id:into===400?6:7,ex:0});put('cube',s,0,{y:0,up:8.7,sx:19.4,sy:.25,sz:.3,mat:M.POLE,ex:0});for(const sd of[-1,1])put('cube',s,sd*9.6,{y:0,up:4.4,sx:.35,sy:8.8,sz:.35,mat:M.POLE,ex:0});}
       }else if(st===7){
-        if(s%28===0){put('palm',s,rand(12,13.5),{yaw:rand(TAU),s:rand(.85,1.05)});put('lamp',s+12,9.5,{});}const lm=(into>480&&into<570)||(into>1070&&into<1175);if(!lm&&R(.3))put('tree',s,-rand(13,75),{s:rand(.9,1.7)});if(R(.2))put('bush',s,-rand(11,30),{s:rand(.6,1.2)});
-        if(R(.05))put('boat',s,rand(40,170),{yaw:rand(TAU),s:rand(1.1,2.2),y:-3.3});if(!lm&&R(.07))put('villa',s,-rand(70,95),{yaw:PI/2});
+        // 海峡边: 大王椰、雨树、甘榜屋, 海上奎笼
+        if(s%28===0){put('palm3',s,rand(12,13.5),{yaw:rand(TAU),s:rand(.9,1.1)});put('lamp',s+12,9.5,{});}const lm=(into>480&&into<570)||(into>1070&&into<1175);if(!lm&&R(.24))put(pick(TR),s,-rand(15,75),{...yw(),s:rand(1,1.6)});if(R(.2))put(R(.4)?'bush2':'bush',s,-rand(11,30),{s:rand(.6,1.2)});
+        if(R(.05))put(R(.7)?'boat2':'boat',s,rand(40,170),{yaw:rand(TAU),s:rand(1.1,2),y:-3.3});if(!lm&&s%52===0)put(pick(HT),s,-rand(26,44),{yaw:PI/2+rand(-.2,.2),s:rand(1,1.25)});if(R(.04))put('stall',s,12.6,{yaw:-PI/2});if(s%420===200)put('kelong',s,rand(64,90),{yaw:rand(-.4,.4),s:1.25,y:-3.4});
         if(into>=520&&into<524)put('mosque',s,-44,{yaw:PI/2,s:1.05,ex:0});if(into>=1120&&into<1124)put('sib',s,-66,{yaw:PI/2,s:1,ex:0});
       }else if(st===2){
-        if(R(.55))put(R(.6)?'tree':'pine',s,sg*rand(15,58),{s:rand(1.1,2)});if(R(.3))put(R(.5)?'hut':'villa',s,sg*rand(17,52),{yaw:pick([0,PI/2]),s:rand(1.1,1.7),mat:M.WALL1});if(R(.5))put('bush',s,sg*rand(11,50),{s:rand(1,2)});
-        if(s%36===0)for(const sd of[-1,1])put('tree',s,sd*11.5,{s:.9});
+        if(R(.55))put(pick(['tree','tree1','tree2','palm2','palm2','palm']),s,sg*rand(15,58),{...yw(),s:rand(1,1.6)});if(R(.3))put(pick(['hut','hut1','hut2','villa']),s,sg*rand(19,52),{yaw:pick([0,PI/2]),s:rand(1.1,1.6),mat:M.WALL1});if(R(.5))put(R(.3)?'bush2':'bush',s,sg*rand(11,50),{s:rand(1,2)});
+        if(s%36===0)for(const sd of[-1,1])put('palm3',s,sd*11.5,{...yw(),s:.9});
       }else if(st===3){
-        if(R(.22))put('pine',s,sg*rand(12,60),{s:rand(1,2)});if(R(.16))put('tree',s,-rand(13,90),{s:rand(1,1.8)});if(R(.045))put('villa',s,-rand(26,55),{yaw:PI/2+rand(-.3,.3)});
-        if(s%60===0)put('lamp',s,-9.6,{yaw:PI});if(R(.03))put('board',s,sg*13,{yaw:0});
+        if(R(.2))put('pine',s,sg*rand(12,60),{...yw(),s:rand(1,1.8)});if(R(.14))put(pick(['tree1','tree2','fern']),s,-rand(13,90),{...yw(),s:rand(1,1.6)});if(R(.12))put('fern',s,sg*rand(11,26),{...yw(),s:rand(.8,1.3)});if(R(.045))put('villa',s,-rand(26,55),{yaw:PI/2+rand(-.3,.3)});
+        if(s%60===0)put('lamp',s,-9.6,{yaw:PI});if(s%480===240){put('signH',s,13,{y:2.2,s:1.2,id:18});for(const e of[-1.6,1.6])put('cube',s,13+e,{up:1.2,sx:.16,sy:2.6,sz:.16,mat:M.TRUNK});}
       }else if(st===4){
-        if(R(.42))put(pick(['palm','palm','tree','pine']),s,-rand(12,60),{yaw:rand(TAU),s:rand(1,1.9),ex:0});if(R(.13))put(pick(['hut','shop','villa']),s,-rand(20,52),{yaw:PI/2,s:rand(1,1.5),mat:pick([M.WALL1,M.WALL2,M.WALL3]),ex:0});
+        if(R(.42))put(pick(['palm','palm1','palm2','tree','tree2','banana','pine']),s,-rand(12,60),{yaw:rand(TAU),s:rand(1,1.7),ex:0});if(R(.13))put(pick(['hut','hut1','shop1','villa']),s,-rand(20,52),{yaw:PI/2,s:rand(1,1.4),mat:pick([M.WALL1,M.WALL2,M.WALL3]),id:4,ex:0});
         if(R(.3))put('bush',s,-rand(10,24),{s:rand(.8,1.8),ex:0});if(s%96===0)put('lamp',s,-9.5,{yaw:PI,ex:0});
       }else{
-        if(s%12===0)for(const sd of[-1,1]){const w=rand(11,17),h=rand(14,58)+(R(.18)?45:0),x=sd*(20+w/2+rand(0,3)),m=pick([M.WALL1,M.WALL2,M.WALL3,M.WALL4]);put('tower',s+6,x,{sx:w,sy:h,sz:rand(10,12),mat:m,ex:3});put('cap',s+6,x,{y:h,sx:w,sy:w*.7,sz:11,ex:3});
-          if(R(.5))put('cube',s+6,sd*19.7,{y:rand(6,Math.min(h-3,26)),sx:.4,sy:rand(3,9),sz:rand(1.2,3.4),mat:pick([M.NEON1,M.NEON2,M.WINLIT]),ex:3});
-          if(R(.6)){const w2=rand(14,24),h2=rand(40,120);put('tower',s,sd*rand(52,95),{sx:w2,sy:h2,sz:w2,mat:m,ex:3});}}
-        if(s%32===0)for(const sd of[-1,1])put('lamp',s,sd*9.4,{yaw:sd>0?0:PI});if(R(.05))put('board',s,sg*13.5,{s:1.15});if(s%64===0)put('palm',s,sg*12,{s:.9});
+        if(s%12===0)for(const sd of[-1,1]){const w=rand(11,17),h=rand(14,58)+(R(.18)?45:0),x=sd*(20+w/2+rand(0,3)),m=pick([M.WALL1,M.WALL2,M.WALL3,M.WALL4]);if(h>30&&R(.6))put('tower2',s+6,x,{sx:w,sy:h,sz:11,mat:m,ex:3});else{put('tower',s+6,x,{sx:w,sy:h,sz:rand(10,12),mat:m,ex:3});put('cap',s+6,x,{y:h,sx:w,sy:w*.7,sz:11,ex:3});}
+          if(R(.4))put('cube',s+6,sd*19.7,{y:rand(6,Math.min(h-3,26)),sx:.4,sy:rand(3,9),sz:rand(1.2,3.4),mat:pick([M.NEON1,M.NEON2,M.WINLIT]),ex:3});if(R(.16))put('signV',s+6,sd*18.6,{y:rand(5,10),s:rand(1.8,3),id:rand(16)|0});
+          if(R(.6)){const w2=rand(14,24),h2=rand(40,120);put(R(.5)?'tower2':'tower',s,sd*rand(52,95),{sx:w2,sy:h2,sz:w2,mat:m,ex:3});}}
+        if(s%32===0)for(const sd of[-1,1])put('lamp',s,sd*9.4,{yaw:sd>0?0:PI});if(s%72===36)put('holo',s,sg*13,{s:rand(1.1,1.5),ex:0});if(s%148===0&&sp<.1)put('ringway',s,0,{y:0,ex:0});if(s%300===120)put('signH',s,sg*14,{y:5,s:1.5,id:pick([10,19])}),put('cube',s,sg*14,{up:2.6,sx:.2,sy:5.2,sz:.2,mat:M.POLE});if(s%64===0)put('palm3',s,-sg*12,{s:.9});
         if(into>=1240&&into<1244)put('twin',s,-120,{s:1.25,ex:3});
       }
       if(R(.5)&&st!==4&&st!==2){const x=sg*rand(180,620),r=rand(14,34),y=rand(95,190),n=3+(rand(3)|0);for(let k=0;k<n;k++)put('blob',s,x+(k-n/2)*r*.95,{y:y+rand(-3,5),sx:r*rand(.7,1.1),sy:r*rand(.42,.62),sz:r*.6,mat:M.CLOUD,ex:4});}
@@ -1333,19 +1478,34 @@ class World{
 
 /* ===== 6. 声音: 全部实时合成 =====
    配器跟画面联动: 线稿时只有拨弦和铺底, 颜色越满, 贝斯/鼓/主旋律依次加入。 */
-const SONG=[ // 下标 = 场景样式。根音(MIDI)、速度、四小节和弦、音阶、64 格旋律(音级, a=10 b=11 ...)、主奏音色
- {r:62,bpm:116,sw:0,ch:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],sc:[0,2,4,7,9],w:'pluck',mel:'7...9.7.a.9.7...9...7.6.4.......6...7.6.9.7.4...6.7.9...b.......'},
- {r:62,bpm:118,sw:.05,ch:[[0,4,7,14]],sc:[0,2,4,7,9],w:'drum',mel:'.'},   // 新山老街: 二十四节令鼓, 只有鼓、镲、锣
- {r:60,bpm:126,sw:0,ch:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],sc:[0,2,4,7,9],w:'square',mel:'5.5.7.9.a...9.7.6.6.7.9.7...6.4.5.5.7.9.a.c.a.9.a...9...7.......'},
- {r:64,bpm:106,sw:.08,ch:[[0,4,7,14],[5,9,12,16],[9,12,16,19],[7,11,14,16]],sc:[0,2,4,7,9],w:'flute',mel:'9.......a...9...7...6.7.........4...6...7...9...a...9.7.........'},
+// 每首歌分 A / B / C 三段旋律和两套和弦, form 是演奏顺序 (每个字母 4 小节, - 是间奏, 主奏休息)。
+// 每首各有自己的节奏组 (kit) 和伴奏织体 (arp), 所以听起来不是同一首歌换旋律。
+const SONG=[ // 下标 = 场景样式
+ // bs / bb: 低音走向 (A 段 / B、C 段)。和弦用平滑连接的九和弦排列, 低音单独走
+ // 海岸: 热带浩室 (tropical house)。四踩底鼓、沙锤和康加, 电钢琴切分和弦随底鼓起伏, 马林巴弹一句短而重复的 hook
+ {r:60,bpm:112,sw:.08,g:1.35,kit:'tropic',arp:'keys',w:'marimba',sc:[0,2,4,7,9],form:'AAB-AACB',ch:[[-3,0,4,7],[-3,0,4,7],[-1,2,4,7],[-3,-1,2,7]],bs:[-3,-7,0,-5],cb:[[-3,0,4,7],[-3,-1,2,7],[-1,2,4,7],[-3,0,4,7]],bb:[-7,-5,-8,-3],
+  mel:'7..7..8...7.6...5..5..6...5.....7..7..8...9.8...6..6..8.........',b:'9.....8.....7...8.....7.....6...7.....6.....7...8...............',c:'5..7..8..7..5...6..7..8..7..6...7..8..9..8..7...5..7..8.........'},
+ {r:62,bpm:118,sw:.05,w:'drum',ch:[[0,4,7,14]],sc:[0,2,4,7,9],mel:'.'},   // 新山老街: 二十四节令鼓, 只有鼓、镲、锣
+ // 地图: UK garage 两步舞曲 (2-step)。底鼓跳着走, 踩镲带摇摆, 爵士味的电钢琴和弦加圆润的低音
+ {r:60,bpm:130,sw:.2,g:1.45,kit:'garage',arp:'step',w:'bell',sc:[0,2,4,7,9],form:'AAB-ACAB',ch:[[5,9,12,16],[5,9,11,16],[4,7,11,14],[0,4,7,11]],bs:[2,-5,0,-3],cb:[[5,9,12,16],[4,7,11,14],[5,9,12,16],[5,9,11,14]],bb:[5,4,2,-5],
+  mel:'9..8..7.....6.7.8......7.6......7..8..9.....8.7.5...............',b:'7.7...7.9...8...7.......6.......6.6...6.8...7...6...............',c:'9.....8...7.....7.....8.........9.....a...9.....8...............'},
+ // 茶山: 三拍子竹笛和竖琴
+ {r:64,bpm:104,sw:0,bar:12,kit:'waltz',arp:'harp',w:'flute',sc:[0,2,4,7,9],form:'AAB-ACB',ch:[[0,4,7,14],[5,9,12,16],[9,12,16,19],[7,11,14,16]],cb:[[9,12,16,19],[4,7,11,14],[5,9,12,16],[7,11,14,17]],
+  mel:'9.......a...9...7.......6...7...9...a...9...........',b:'c.......b...a.......9...a...9...7...6...7...........',c:'5...7...9...a.......9...7...9...7...6...5...........'},
  // 皮影: 传统民歌《茉莉花》, 编磬主奏, 颜色够满时二胡加入齐奏
- {r:55,bpm:122,sw:.06,on:1,duo:1,ch:[[0,4,7,14],[0,4,7,14],[9,12,16,19],[0,4,7,14],[0,4,7,14],[5,9,12,16],[0,4,7,14],[0,4,7,14],[7,11,14,17],[0,4,7,14],[7,11,14,17],[9,12,16,19],[7,11,14,17],[0,4,7,14],[5,9,12,16],[7,11,14,17]],sc:[0,2,4,7,9],w:'gong',mel:'7...7.8.9.a.a.9.8...8.9.8.......7...7.8.9.a.a.9.8...8.9.8.......8...8...8...7.8.9...9...8.......7...6.7.8...7.6.5...5.6.5.......7.6.5.7.6.....7.8...9.a.8.......6...7.8.6.7.5.4.3.......4...5...6.....7.5.6.5.4.3...............3.4.5.6.7.8.9.a.8...8...8.......'},
- {r:57,bpm:124,sw:0,ch:[[0,3,7,10],[5,8,12,15],[8,12,15,19],[7,10,14,17]],sc:[0,3,5,7,10],w:'saw',mel:'7..7..9.a.9.7...6..6..7.9.7.6...5..5..7.9.a.c...a..9..7.9.......'},
- {r:59,bpm:120,sw:0,ch:[[0,4,7,11],[4,7,11,14],[5,9,12,16],[7,11,14,17]],sc:[0,2,4,7,9],w:'saw',mel:'5...7...9..a..9.7.......6...7...9...a...c..b..9.a.......9.7.....'},
- {r:65,bpm:112,sw:.1,ch:[[0,4,7,14],[9,12,16,19],[5,9,12,16],[7,11,14,17]],sc:[0,2,4,7,9],w:'flute',mel:'7.9.a...c...a.9.7...9...6.......7.9.a...c...d.c.a...9...7.......'}];
+ {r:55,bpm:122,sw:.06,on:1,duo:1,kit:'silk',arp:'gu',ch:[[0,4,7,14],[0,4,7,14],[9,12,16,19],[0,4,7,14],[0,4,7,14],[5,9,12,16],[0,4,7,14],[0,4,7,14],[7,11,14,17],[0,4,7,14],[7,11,14,17],[9,12,16,19],[7,11,14,17],[0,4,7,14],[5,9,12,16],[7,11,14,17]],sc:[0,2,4,7,9],w:'gong',mel:'7...7.8.9.a.a.9.8...8.9.8.......7...7.8.9.a.a.9.8...8.9.8.......8...8...8...7.8.9...9...8.......7...6.7.8...7.6.5...5.6.5.......7.6.5.7.6.....7.8...9.a.8.......6...7.8.6.7.5.4.3.......4...5...6.....7.5.6.5.4.3...............3.4.5.6.7.8.9.a.8...8...8.......'},
+ // 霓虹: 科技舞曲。四踩底鼓, 滚动的酸性低音, 门限切碎的和弦, 每 16 小节抽空再推上来
+ {r:57,bpm:132,sw:0,g:1.65,kit:'techno',arp:'gate',w:'saw',sc:[0,3,5,7,10],form:'-A-BA-CB',ch:[[0,3,7,10],[0,3,7,14],[8,12,15,19],[10,14,17,20]],cb:[[5,8,12,15],[8,12,15,19],[3,7,10,14],[7,10,14,17]],
+  mel:'7..7..9.a.9.7...7..7..a.9.7.6...5..5..7.9.a.c...a..9..7.9.......',b:'a...c...e...c.a.9...a...c.......a...c...e...f.e.c.a.9...7.......',c:'7.7.7.7.9.9.9.9.a.a.a.a.9.9.7.7.5.5.5.5.7.7.7.7.9.9.a.a.c.......'},
+ // 长堤: 黄昏公路, 半拍鼓和长音合成器
+ {r:59,bpm:108,sw:0,g:1.75,kit:'half',arp:'pulse',w:'soft',sc:[0,2,4,7,9],form:'AB-ACBA',ch:[[0,4,7,11],[4,7,11,14],[5,9,12,16],[7,11,14,17]],cb:[[9,12,16,19],[5,9,12,16],[0,4,7,14],[7,11,14,17]],
+  mel:'5...7...9..a..9.7.......6...7...9...a...c..b..9.a.......9.7.....',b:'c.......b...a...9.......7...9...a.......9...7...9...............',c:'7..9..a.......9.7..9..c.......a.9..7..6.......7.9...............'},
+ // 海峡: 马来 joget 的二对三节拍, 手风琴和小提琴腔
+ {r:65,bpm:116,sw:0,g:1.9,kit:'joget',arp:'accord',w:'reed',sc:[0,2,4,7,9],form:'AABBC-A',ch:[[0,4,7,14],[7,11,14,17],[5,9,12,16],[7,11,14,17]],cb:[[5,9,12,16],[0,4,7,12],[2,5,9,12],[7,11,14,17]],
+  mel:'7.9.a.c.a...9...7.9.a.9.7...6...6.7.9.a.9...7...6.7.9.7.5.......',b:'c.c.d.c.a...9...a.a.c.a.9...7...9.9.a.9.7...6...7.6.4.6.7.......',c:'a...7.9.a.......9...6.7.9.......7...4.6.7...9...a.9.7.6.7.......'}];
 // 节令鼓鼓谱 (八小节一轮): D 齐奏鼓心 / d 轻击鼓心 / T 齐奏鼓边 / t 轻击鼓边; 第八小节由弱到强滚奏
 const DRUM=['D..d..D.d.D.tttt','D..d..D.d.D.TtTt','D.ddD.ddD.D.tttt','DdddDdddtttttttt','T.tTt.T.D..D..D.','T.tTt.T.D.ddD.D.','D...T...D.D.T.T.','dddddddddddddddd'];
-const Snd={ac:null,vol:{music:.8,sfx:.9},chap:0,lvl:0,step:0,next:0,playing:false,
+const Snd={ac:null,vol:{music:.5,sfx:.9},chap:0,lvl:0,step:0,next:0,playing:false,
   init(){if(this.ac)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const a=this.ac=new A();
     const cp=a.createDynamicsCompressor();cp.threshold.value=-9;cp.ratio.value=9;cp.attack.value=.003;cp.release.value=.16;const og=this.out=a.createGain();og.gain.value=.85;const lim=a.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<2049;i++){const x=i/1024-1,q=Math.abs(x);cv[i]=Math.sign(x)*(q<.6?q:.6+.34*Math.tanh((q-.6)/.34));}lim.curve=cv;cp.connect(og).connect(lim).connect(a.destination);this.out=lim;const G=(v,d)=>{const g=a.createGain();g.gain.value=v;g.connect(d);return g;};
     this.master=G(1.35,cp);this.music=G(0,this.master);this.sfx=G(0,this.master);this.duck=G(1,this.music);
@@ -1360,7 +1520,8 @@ const Snd={ac:null,vol:{music:.8,sfx:.9},chap:0,lvl:0,step:0,next:0,playing:fals
     const loop=(type,fr,q)=>{const s=a.createBufferSource();s.buffer=nb;s.loop=true;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=fr;fl.Q.value=q;const g=G(0,this.sfx);s.connect(fl).connect(g);s.start();return{f:fl,g};};
     this.wind=loop('bandpass',700,.5);this.sk=loop('bandpass',1900,5);this.nz=loop('bandpass',900,.8);
     this.setVol();this.next=a.currentTime+.1;setInterval(()=>this.tick(),30);},
-  setVol(){if(!this.ac)return;const t=this.ac.currentTime;this.music.gain.setTargetAtTime(this.vol.music*.95,t,.04);this.sfx.gain.setTargetAtTime(this.vol.sfx*1.25,t,.04);},
+  get mg(){return this.vol.music*.5*(this.cur&&this.cur.g||1);},   // 各首歌响度补平
+  setVol(){if(!this.ac)return;const t=this.ac.currentTime;this.music.gain.setTargetAtTime(this.mg,t,.04);this.sfx.gain.setTargetAtTime(this.vol.sfx*1.25,t,.04);},
   // 暂停直接挂起整个音频时钟: 引擎、余音、已排队的音符一起停
   held:false,pause(p){if(!this.ac)return;this.held=p;p?this.ac.suspend():this.ac.resume();},
   f:m=>440*Math.pow(2,(m-69)/12),
@@ -1385,26 +1546,64 @@ const Snd={ac:null,vol:{music:.8,sfx:.9},chap:0,lvl:0,step:0,next:0,playing:fals
     if(L>.75&&!roll&&b%2===0&&bar>3)this.hit('d',t+.006,.26,1.3);
     if(b===0&&(bar===0||bar===4)){this.noise(t,1.5,'highpass',3600,.6,bar?.12:.22,this.rev);[1,1.48,2.09,2.75].forEach((k,i)=>this.tone(178*k,t,2.2-i*.4,'sine',.13/(1+i*.5),[M,this.rev],{to:172*k,gl:.5}));}},
   get song(){return SONG[this.chap%SONG.length];},
-  tick(){const a=this.ac;if(!a||a.state!=='running'||!this.playing)return;const S=this.song;if(S!==this.cur){this.cur=S;this.step=0;this.del.delayTime.setTargetAtTime(60/S.bpm*.75,a.currentTime,.05);}
+  tick(){const a=this.ac;if(!a||a.state!=='running'||!this.playing)return;const S=this.song;if(S!==this.cur){this.cur=S;this.step=0;this.setVol();this.del.delayTime.setTargetAtTime(60/S.bpm*.75,a.currentTime,.05);}
     if(this.next<a.currentTime-.2)this.next=a.currentTime+.05;while(this.next<a.currentTime+.14){const d=60/S.bpm/4,n=this.step++;this.note(n,this.next+(n%2?d*S.sw:0));this.next+=d;}},
   // 主奏音色: 二胡带滑音和揉弦, 其余用各自的泛音组合
-  lead(S,m,t,d){const a=this.ac,D=this.duck,R=this.rev,f=this.f,F=f(m);
+  lead(S,m,t,d){const a=this.ac,D=this.duck,R=this.rev,X3=[D,this.del,R],f=this.f,F=f(m);
     if(S.w==='erhu'||S.w==='flute'){const er=S.w==='erhu',o=a.createOscillator(),bp=a.createBiquadFilter(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain();o.type=er?'sawtooth':'triangle';o.frequency.setValueAtTime(F*(er?.944:.985),t);o.frequency.exponentialRampToValueAtTime(F,t+(er?.07:.04));
       v.frequency.value=er?5.6:4.8;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(F*(er?.011:.006),t+.28);v.connect(vg).connect(o.frequency);bp.type=er?'bandpass':'lowpass';bp.frequency.value=er?1500:3200;bp.Q.value=er?.75:.5;
       const p=er?.42:.3;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(p,t+.06);g.gain.setValueAtTime(p,t+d*.6);g.gain.linearRampToValueAtTime(.0001,t+d+.09);o.connect(bp).connect(g);for(const x of[D,this.del,R])g.connect(x);if(!er)this.noise(t,.08,'bandpass',F*2,2,.05,D);for(const q of[o,v]){q.start(t);q.stop(t+d+.12);}return;}
     if(S.w==='gong'){this.tone(F,t,.9,'sine',.24,[D,R]);this.tone(F*2.76,t,.5,'sine',.1,[D,R]);this.tone(F*5.4,t,.16,'sine',.06,D);return;}
+    if(S.w==='marimba'){this.tone(F,t,.42,'sine',.34,X3);this.tone(F*4,t,.09,'sine',.07,D);this.tone(F/2,t,.3,'triangle',.1,D);this.noise(t,.012,'bandpass',1800,1,.05,D);return;}
+    if(S.w==='bell'){this.tone(F,t,.5,'triangle',.24,X3,{lp:2600});this.tone(F*2,t,.22,'sine',.08,[D,R]);this.tone(F/2,t,Math.min(d,.4),'sine',.1,D);return;}
+    if(S.w==='reed'){for(const q of[-7,7])this.tone(F,t,d+.08,'sawtooth',.075,[D,R],{lp:2300,a:.03,det:q});this.tone(F*2,t,d,'square',.025,[D,this.del],{lp:3000,a:.03});return;}
+    if(S.w==='soft'){this.tone(F,t,d+.5,'triangle',.2,[D,this.del,R],{a:.04});this.tone(F,t,d+.3,'sawtooth',.07,[D,R],{lp:1500,a:.06,det:9});return;}
     if(S.w==='pluck'){this.tone(F,t,.6,'triangle',.3,[D,this.del,R]);this.tone(F*2,t,.3,'sine',.1,D);return;}
-    const ty=S.w==='square'?'square':'sawtooth';this.tone(F,t,d+.12,ty,.13,[D,this.del,R],{lp:3400,lpTo:1500,a:.012,det:-6});this.tone(F,t,d+.12,ty,.11,D,{lp:2800,a:.012,det:8});},
-  note(n,t){if(this.cur.w==='drum')return this.festive(n,t);const S=this.cur,b=n%16,bar=(n>>4)%S.ch.length,N=S.mel.length,c=S.ch[bar],L=this.lvl,D=this.duck,R=this.rev,f=this.f,st=60/S.bpm/4;
-    // 一开局就有完整的底子: 铺底 + 拨弦 + 贝斯 + 鼓; 颜色负责往上加人
-    if(b===0)c.forEach((k,i)=>this.tone(f(S.r+k),t,st*16,'sawtooth',.052,[D,R],{a:.25,lp:700+L*1500,det:i%2?8:-8}));
-    const ar=[0,2,1,3,2,3,1,2],k=c[ar[b>>1]%c.length];if(b%2===0){this.tone(f(S.r+12+k),t,.42,'triangle',b%4?.15:.2,[D,this.del,R]);this.tone(f(S.r+24+k),t,.12,'sine',.05,D);}else if(L>.55)this.tone(f(S.r+24+c[(b>>1)%c.length]),t,.14,'triangle',.06,[D,this.del]);
-    if(b===0||b===6||b===8||b===14||(L>.5&&b===11)){const m=S.r-24+c[0]%12+(b===14?7:0);this.tone(f(m),t,st*2.4,'sawtooth',.34,D,{lp:1100,lpTo:220,q:3});this.tone(f(m+12),t,st*2,'triangle',.16,D);}
-    if(b%4===0&&(L>.2||b%8===0)){this.tone(165,t,.26,'sine',.62,this.music,{to:44,gl:.1});this.noise(t,.02,'highpass',2500,.5,.09,this.music);this.duck.gain.setValueAtTime(.7,t);this.duck.gain.linearRampToValueAtTime(1,t+st*2);}
-    if(b===4||b===12){this.noise(t,.16,'bandpass',1900,.7,L>.25?.34:.15,this.music);this.tone(215,t,.1,'triangle',.16,this.music,{to:130});if(L>.4)this.noise(t,.24,'highpass',2600,.5,.07,R);}
-    if(b%2===1||L>.5)this.noise(t,b%4===2?.1:.035,'highpass',7800,.6,b%4===2?.1:.06,this.music);
-    if(S.w==='gong'&&b%8===0)this.tone(f(S.r-12+(bar%2?7:0)),t,1.2,'sine',.16,[D,R]);
-    const q=S.mel[n%N];if(q!=='.'&&(S.on||L>.12||(n>>6)%2===1)){let d=1;while(d<8&&S.mel[(n+d)%N]==='.')d++;const g=parseInt(q,16),m=S.r+S.sc[g%5]+12*Math.floor(g/5);this.lead(S,m,t,Math.min(d,6)*st*.92);if(S.duo&&L>.45)this.lead({w:'erhu'},m,t,d*st*.95);if(L>.75)this.tone(f(m-12),t,d*st*.6,'triangle',.1,[D,R]);}},
+    const ty='sawtooth';this.tone(F,t,d+.12,ty,.13,[D,this.del,R],{lp:3400,lpTo:1500,a:.012,det:-6});this.tone(F,t,d+.12,ty,.11,D,{lp:2800,a:.012,det:8});},
+  // 拨弦类: 木吉他、尤克里里、竖琴共用, 亮度和余音不同
+  pluck(m,t,v,o,br=2600,len=.7){const F=this.f(m);this.tone(F,t,len,'triangle',v,o,{a:.003});this.tone(F,t,len*.6,'sawtooth',v*.32,o,{lp:br,lpTo:400,a:.003});this.tone(F*2,t,len*.35,'sine',v*.25,this.duck);},
+  // 电钢琴: 圆润的基音加一点敲击感的高泛音; 低音: 正弦打底, 泛音让小喇叭也听得到
+  ep(m,t,v,d){const F=this.f(m),D=this.duck;this.tone(F,t,d+.25,'sine',v*1.25,[D,this.rev],{a:.004});this.tone(F,t,d,'triangle',v*.6,D,{lp:1500,a:.004});this.tone(F*2,t,d*.7,'sine',v*.3,D,{det:4});this.tone(F*7,t,.07,'sine',v*.12,D);},
+  sub(m,t,d,v){const F=this.f(m),D=this.duck;this.tone(F,t,d+.06,'sine',v*1.15,D,{a:.008});this.tone(F,t,d,'sawtooth',v*.32,D,{lp:520,lpTo:200,a:.006});},
+  clap(t,v){for(const q of[0,.011,.022])this.noise(t+q,q>.02?.17:.03,'bandpass',1500,.9,v*(q>.02?1:.6),this.music);this.noise(t+.02,.22,'highpass',2200,.5,v*.18,this.rev);},
+  kick(t,v=.62,f0=165){this.tone(f0,t,.26,'sine',v,this.music,{to:44,gl:.1});this.noise(t,.02,'highpass',2500,.5,v*.14,this.music);},
+  snare(t,v=.34,br=1900){this.noise(t,.16,'bandpass',br,.7,v,this.music);this.tone(215,t,.1,'triangle',v*.47,this.music,{to:130});},
+  hat(t,v=.07,d=.035,f=7800){this.noise(t,d,'highpass',f,.6,v,this.music);},
+  pump(t,st,q=.7){const g=this.duck.gain;g.setValueAtTime(q,t);g.linearRampToValueAtTime(1,t+st*2.5);},
+  note(n,t){if(this.cur.w==='drum')return this.festive(n,t);const S=this.cur,B=S.bar||16,b=n%B,bar=n/B|0,F=S.form||'A',sec=F[(bar>>2)%F.length],rest=sec==='-',ch=sec==='B'||sec==='C'?S.cb||S.ch:S.ch,c=ch[bar%ch.length],L=this.lvl,D=this.duck,R=this.rev,f=this.f,st=60/S.bpm/4,fill=bar%4===3&&b>=B-4,m0=S.r-24+(S.bs?(ch===S.cb?S.bb:S.bs)[bar%4]:c[0]%12),X=[D,this.del,R];
+    // 铺底
+    if(b===0&&S.arp!=='gate')c.forEach((k,i)=>this.tone(f(S.r+k),t,st*B,S.arp==='harp'?'triangle':'sawtooth',S.bs?.028:.045,[D,R],{a:.3,lp:600+L*1300,det:i%2?7:-7}));
+    this[S.kit](n,b,bar,t,st,L,fill,rest);
+    const lo=(m,d,v=.34,o={})=>{this.tone(f(m),t,d,'sawtooth',v,D,{lp:1000,lpTo:220,q:2.5,...o});this.tone(f(m+12),t,d*.8,'triangle',v*.45,D);};
+    switch(S.arp){
+      // 电钢琴切分和弦 + 跟着底鼓反拍走的低音
+      case'keys':{const hit=bar%2?[0,3,6,11,14]:[0,3,6,10];if(hit.includes(b))c.forEach((k,i)=>this.ep(S.r+k+(i?0:12),t+i*.006,b?.07:.09,b?st*2.2:st*3));
+        if([2,6,10,11,14].includes(b)||b===0)this.sub(m0+(b===11?12:0),t,st*(b===0?1.6:b===11?.8:1.5),b?.34:.26);if(L>.55&&b%4===2)this.tone(f(S.r+24+c[(n>>2)%c.length]),t,.16,'sine',.05,X);break;}
+      case'step':{if((bar%2?[0,3,7,10]:[0,3,10]).includes(b))c.forEach((k,i)=>this.ep(S.r+k,t+i*.005,b?.07:.095,b?st*1.7:st*2.8));
+        const q={0:[0,2.4],3:[12,.7],6:[0,1.2],7:[7,.8],10:[0,1.8],13:[12,.7],14:[bar%2?7:10,.9]}[b];if(q&&!(rest&&bar%4<2))this.sub(m0+(q[0]===10?7:q[0]),t,st*q[1],q[0]?.28:.38);break;}
+      case'harp':{const q=[0,1,2,3,2,1];if(b%2===0)this.pluck(S.r+12+c[q[b>>1]],t,.13,X,2200,1);if(b===0)this.tone(f(m0+12),t,st*9,'triangle',.3,D,{a:.02});break;}
+      case'gu':{const k=c[[0,2,1,3,2,3,1,2][b>>1]%c.length];if(b%2===0)this.pluck(S.r+12+k,t,b%4?.12:.17,X,2600,.45);if(b%8===0){lo(m0,st*5,.26);this.tone(f(S.r-12+(bar%2?7:0)),t,1.2,'sine',.16,[D,R]);}break;}
+      // 科技舞曲: 低音十六分滚动, 滤波器随小节开合; 和弦切成碎片
+      case'gate':{const w=.5+.5*Math.sin(n*.049),cut=300+w*1500+L*900,oct=[0,0,12,0,0,12,0,10,0,0,12,0,3,0,12,7][b];if(b%4||rest)this.tone(f(m0+oct),t,st*.9,'sawtooth',.26,D,{lp:cut,lpTo:cut*.3,q:9});this.tone(f(m0),t,st*.8,'square',b%4?.1:0.001,D,{lp:260});
+        if([0,3,6,10,12].includes(b)&&(!rest||L>.4))c.forEach((k,i)=>this.tone(f(S.r+12+k),t,st*1.5,'sawtooth',.055,X,{lp:900+w*2600,lpTo:600,det:i%2?11:-11}));
+        if(L>.3&&b%2===0)this.tone(f(S.r+24+c[(n>>1)*3%c.length]+(n>>3)%2*12),t,.09,'square',.035,X,{lp:4200});if(rest&&bar%4===3)this.noise(t,st,'bandpass',500+b*330,1.4,.03+b*.008,R);if(b===0&&bar%8===0)this.tone(1500,t,.5,'sine',.07,X,{to:90});break;}
+      case'pulse':if(b%2===0){const k=c[(b>>1)%c.length];this.tone(f(S.r+12+k),t,.22,'sawtooth',.06,X,{lp:900+L*1200});}if(b===0||b===10||b===13)lo(m0,st*(b?2:7),.3);break;
+      case'accord':if([0,4,6,8,12,14].includes(b))c.slice(1).forEach((k,i)=>this.tone(f(S.r+k),t,st*1.4,'sawtooth',b%8?.05:.035,[D,R],{a:.02,lp:2400,det:i*6}));if(b===0||b===8||b===12)lo(m0+(b===8?7:0),st*3,.28);break;
+    }
+    // 主旋律: 线稿时隔一段才出现, 颜色越满越完整; 重复段在句尾加花
+    const mel=sec==='B'&&S.b||sec==='C'&&S.c||S.mel,N=mel.length,p=S.bar?n%(B*4)%N:n%N,q=mel[p];if(q!=='.'&&!rest&&(S.on||L>.12||(bar>>2)%2===0)){let d=1;while(d<8&&mel[(p+d)%N]==='.')d++;const g=parseInt(q,16),m=S.r+S.sc[g%5]+12*Math.floor(g/5)-(g>9&&S.r>63?12:0);this.lead(S,m,t,Math.min(d,6)*st*.92);
+      if(d>3&&(bar>>2)%3===1&&!S.on&&!S.bs){const g2=g+(g%2?1:-1);this.lead(S,S.r+S.sc[(g2+5)%5]+12*Math.floor(g2/5)-(g>9&&S.r>63?12:0),t+st*2,st*.9);}
+      if(S.duo&&L>.45)this.lead({w:'erhu'},m,t,d*st*.95);if(L>.75)this.tone(f(m-12),t,d*st*.6,'triangle',.09,[D,R]);}},
+  // ---- 节奏组 ----
+  tropic(n,b,bar,t,st,L,fill,rest){const drop=rest&&bar%4===3;if(b%4===0&&!(rest&&bar%4>1)){this.kick(t,.6,140);this.pump(t,st,.5);}if((b===4||b===12)&&!rest)this.clap(t,.2);if(b%4===2)this.hat(t,.085,.1,7000);this.hat(t,[.05,.02,.035,.028][b%4],.03,5400);
+    if(L>.2)for(const[q,m,v]of[[3,262,.13],[6,196,.18],[7,196,.09],[11,262,.12],[14,220,.17]])if(q===b)this.tone(m,t,.16,'sine',v,[this.music,this.rev],{to:m*.9});if(drop)this.noise(t,st,'highpass',1500+b*300,.6,.015+b*.004,this.rev);if(fill&&L>.4&&b%2)this.tone(330-b*6,t,.1,'sine',.14,this.music);},
+  garage(n,b,bar,t,st,L,fill,rest){const br=rest&&bar%4<2;if(!br&&(b===0||b===10||(bar%4===3&&b===7))){this.kick(t,b?.5:.64,155);this.pump(t,st,b?.75:.6);}if(b===4||b===12){this.clap(t,br?.09:.22);if(!br)this.tone(200,t,.09,'triangle',.13,this.music,{to:140});}
+    if(!br&&(b===9||b===15)&&L>.3)this.noise(t,.03,'bandpass',2100,1.5,.07,this.music);if(b%4===2)this.hat(t,.08,.07,7600);else if(b%2||b%8===0)this.hat(t,b%4===3?.05:.028,.025,9000);if(L>.45&&(b===3||b===11))this.tone(820,t,.035,'triangle',.09,this.music,{to:700});},
+  waltz(n,b,bar,t,st,L,fill){if(b===0)this.kick(t,.4,110);if(b===4||b===8){this.noise(t,.09,'bandpass',2100,.9,.1,this.music);if(L>.4)this.hat(t,.05,.08,6200);}if(L>.5&&b%4===2)this.tone(1100,t,.05,'sine',.08,[this.music,this.rev]);},
+  silk(n,b,bar,t,st,L,fill){if(b%8===0||(L>.2&&b===10))this.kick(t,b?.42:.55,150);if(b===4||b===12){this.tone(900,t,.06,'triangle',.18,[this.music,this.rev],{to:700});if(L>.4)this.snare(t,.16,2400);}if(b%2)this.hat(t,b%4===3?.08:.045);if(fill)this.tone(980,t,.05,'triangle',.05+.03*(b-12),[this.music,this.rev],{to:760});},
+  techno(n,b,bar,t,st,L,fill,rest){const drop=rest&&bar%4>1;if(b%4===0&&!drop){this.kick(t,.78,190);this.pump(t,st,.4);}if((b===4||b===12)&&!rest)this.noise(t,.13,'bandpass',1700,.9,.34,this.music);if(b%4===2)this.hat(t,.13,.11,8200);else if(!drop)this.hat(t,.045,.02,9500);if(L>.35&&[3,6,11,14].includes(b))this.tone(b%2?620:480,t,.05,'square',.05,this.music,{to:260});if(drop&&bar%4===3)this.snare(t,.05+b*.015,1500+b*120);if(b===0&&!rest&&bar%4===0)this.noise(t,1.2,'highpass',5000,.5,.14,this.rev);},
+  half(n,b,bar,t,st,L,fill){if(b===0||b===7||(b===10&&bar%2))this.kick(t,b?.42:.62);if(b===0)this.pump(t,st,.75);if(b===8){this.snare(t,.36,1500);this.noise(t,.4,'highpass',2400,.5,.09,this.rev);}if(b%2===0)this.hat(t,b%4===2?.07:.04,.04);if(fill&&L>.3)this.tone(230-(b-12)*28,t,.2,'sine',.34,[this.music,this.rev],{to:80});},
+  joget(n,b,bar,t,st,L,fill){const dung=[0,6,8].includes(b),tak=[2,4,10,12,14].includes(b);if(dung)this.tone(b?135:118,t,.24,'sine',b?.4:.55,this.music,{to:72,gl:.08});if(tak){this.noise(t,.05,'bandpass',2500,2,.17,this.music);this.tone(560,t,.05,'triangle',.12,this.music,{to:400});}if(b%4===0)this.noise(t,.07,'highpass',6500,.8,.06,this.music);if(b===8&&bar%2)this.tone(196,t,1.2,'sine',.13,[this.music,this.rev],{to:190});if(L>.5&&fill)this.noise(t,.04,'bandpass',2900,2,.15,this.music);},
   drive(v,vm,on,slide,scrape,boost,E={}){if(!this.ac)return;const t=this.ac.currentTime,k=.05;
     const g=[0,14,25,37,50,64,200];let i=0;while(v>g[i+1])i++;const r=clamp((v-g[i])/((g[i+1]>100?88:g[i+1])-g[i]),0,1.1),f=E.ev?95+v*4.6+(boost?40:0):((42+i*3)+r*(58-i*3)+(boost?10:0))*(E.sfx||1);
     this.eo.forEach(([o,m])=>o.frequency.setTargetAtTime(f*m,t,k));this.ef.frequency.setTargetAtTime(420+r*900+(on?600:0)+(boost?900:0),t,k);this.eg.gain.setTargetAtTime(v<.5?.05:.062+(on?.035:0)+r*.02,t,k);
@@ -1426,7 +1625,7 @@ const Snd={ac:null,vol:{music:.8,sfx:.9},chap:0,lvl:0,step:0,next:0,playing:fals
     if(k==='warn')this.tone(880,t,.1,'square',.045,X);
     if(k==='over')[12,8,5,0].forEach((q,i)=>this.tone(f(S.r+q),t+i*.17,1,'triangle',.18,[X,this.rev]));
     if(k==='win')[0,4,7,12,16,19,24].forEach((q,i)=>this.tone(f(62+q),t+i*.09,1.4,'triangle',.16,[X,this.rev]));},
-  dip(){const t=this.ac.currentTime;this.music.gain.cancelScheduledValues(t);this.music.gain.setTargetAtTime(this.vol.music*.12,t,.02);this.music.gain.setTargetAtTime(this.vol.music*.95,t+.35,.35);}
+  dip(){const t=this.ac.currentTime;this.music.gain.cancelScheduledValues(t);this.music.gain.setTargetAtTime(this.vol.music*.06,t,.02);this.music.gain.setTargetAtTime(this.mg,t+.35,.35);}
 };
 
 /* ===== 6.5 成就与技能包 ===== */
@@ -1472,24 +1671,32 @@ const GARAGE=[
   {k:'gclass',name:'Mercedes G-Class',tip:'起步沉，越跑越有力，几乎撞不坏',v:.95,a:.95,h:.92,d:.55}].map(c=>({...c,k:'n_'+c.k,f:FEEL[c.k]}));
 const KIND={bmw:{l:4.76,w:1.86,h:1.42,r:.345,ax:[1.47,-1.37],tx:.8},tesla:{l:4.72,w:1.85,h:1.44,r:.35,ax:[1.47,-1.4],tx:.8},gclass:{l:4.9,w:1.92,h:1.97,r:.41,ax:[1.5,-1.38],tx:.82},car:{l:4.55,w:1.8,h:1.45,r:.325,ax:[1.36,-1.27],tx:.755},hatch:{l:3.9,w:1.72,h:1.5,r:.325,ax:[1.2,-1.2],tx:.74},suv:{l:4.5,w:1.88,h:1.72,r:.37,ax:[1.35,-1.35],tx:.8},moto:{l:1.9,w:.72,h:1.85,r:.3,ax:[.68,-.66],tx:0},truck:{l:7,w:2.35,h:3.1,r:.46,ax:[2.5,-1.4,-2.5],tx:.95}};
 for(const k in NEWCAR){const d=NEWCAR[k];KIND['n_'+k]={l:d.l,w:Math.max(...d.width.map(p=>p[1]))*2,h:Math.max(...d.cab.roof.map(p=>p[1]))+.04,r:d.r,ax:d.ax,tx:d.tx,wheel:'w_'+k,f:FEEL[k]};}
+const FAR={n_car:'car',n_hatch:'hatch',n_bmw:'bmw',n_supra:'bmw',n_tesla:'tesla',n_gclass:'gclass'};
 const PAINT=[M.CWHITE,M.BLUE,M.YELLOW,M.GREEN,M.GREY,M.CWHITE];
 // 各视角的速度 (m/s): 极速 / 氮气极速 / 车流
 const SPEED={chase:{v:66,b:88,t:27,a:13.5},top:{v:35,b:45,t:14,a:11},side:{v:26,b:32,t:7,a:12}};
-/* 难度: k 车速倍率 / sec 相邻两排车之间给多少秒反应 / two 一排挡两条道的概率 / sway 车辆左右晃动幅度
-   dmg 伤害 / time 限时倍率 / obs 路障间距倍率 / jump 横版障碍间隔秒数 */
-const DIFF=[{name:'轻松',k:.8,sec:2.9,two:0,sway:0,dmg:.6,time:1.5,obs:1.7,jump:3},{name:'普通',k:1.02,sec:1.7,two:.42,sway:.3,dmg:1.25,time:.94,obs:.95,jump:2.05},{name:'疯狂',k:1.18,sec:1.3,two:.75,sway:.5,dmg:1.6,time:.86,obs:.75,jump:1.65}];
+/* 难度: 每项是 [刚开始, 一直跑下去会趋近的值], 每过一张地图难一点, 永远不会到顶 (见 lv)。
+   k 车速倍率 / sec 相邻两排车之间给多少秒反应 / two 一排挡两条道的概率 / sway 车辆左右晃动幅度 / mv 会变道的车的比例
+   dmg 伤害 / time 限时倍率 / obs 路障间距倍率 / hole 坑洞间距(米) / jump 横版障碍间隔秒数 */
+const DIFF=[{name:'轻松',k:[.82,1.12],sec:[2.7,1.5],two:[0,.6],sway:[0,.4],mv:[0,.5],dmg:[.6,1],time:[1.45,1],obs:[1.6,.9],hole:[900,340],jump:[2.9,1.9]},
+ {name:'普通',k:[1.08,1.36],sec:[1.4,.86],two:[.5,1],sway:[.3,.6],mv:[.3,.9],dmg:[1.25,1.7],time:[.9,.76],obs:[.85,.5],hole:[420,170],jump:[1.95,1.4]},
+ {name:'疯狂',k:[1.24,1.5],sec:[1.08,.72],two:[.8,1],sway:[.45,.7],mv:[.6,1],dmg:[1.6,2.2],time:[.84,.72],obs:[.62,.42],hole:[260,120],jump:[1.55,1.2]}];
+const lv=c=>c/(c+8);
 const START=120;
 
 const BG={hills:'ringH',mountains:'ringM',city:'ringC'};
 class Game{
   constructor(R){this.R=R;this.W=new World(R);this.key={};this.press={};this.time=0;this.phase='title';this.paused=false;this.parts=[];
     this.wantDif=store.get('dif',1);this.my=GARAGE[store.get('car',0)]||GARAGE[0];this.skin=paintOf(store.get('paint',['024b0','524b0','b24b0','d24b0','124b0','924b0','324b0','a24b0'][store.get('col',0)%8]));this.reset(true);}
-  reset(demo,mp){this.demo=demo;this.mp=mp||null;this.dif=mp?mp.diff:demo?1:this.wantDif;this.D=DIFF[this.dif];this.raceT=0;this.flow=0;this.rowA=[];this.rowOpen=1;this.charge=.35;this.rocket=0;this.slowmo=0;this.smash=0;this.crash0=0;this.pack=PACKS[Prog.pack]&&Prog.has(Prog.pack)?Prog.pack:'ink';const sd=mp?mp.seed:Math.random()*1e9|0;this.W.goal=mp?mp.len:NCH;this.W.reset(sd);this.seg=[];this.lapT0=0;this.lapTime=0;this.rowR=mulberry(sd+4242);this.rg={c:mulberry(sd+1),d:mulberry(sd+2),o:mulberry(sd+3),p:mulberry(sd+4),k:mulberry(sd+5)};this.hits=new Set();this.live=new Map();this.skill=null;this.shield=0;this.magnet=0;this.boxS=START+190;const t0=this.W.sid(0);this.P={s:START,x:-1.8,v:demo?50:0,vx:0,y:0,vy:0,steer:0,yaw:0,roll:0,pitch:0,hp:100,nitro:demo?0:.35,boost:0,slide:0,dir:1,inv:0,jumps:0,spin:0,wheel:0,air:0,flip:0,fdir:1,gr:0,cut:0,pop:0,spool:0,wing:0,dead:0,hop:0,sq:0,sqv:0};
-    Object.assign(this,{cars:[],items:[],obs:[],lap:0,color:demo?.55:0,colR:0,score:0,combo:0,comboT:0,clock:Math.round(35*this.D.time),elapsed:0,full:false,wave:-1,themeA:t0,themeB:t0,chapter:0,camT:{chase:+(CH[t0].mode==='chase'),top:+(CH[t0].mode==='top'),side:+(CH[t0].mode==='side')},camYaw:null,camX:-1.8,camY:0,
-      spawnS:START+130,dropS:START+45,obsS:START+420,padS:START+300,shake:0,hit:0,slow:1,wash:0,scrape:0,colSum:0,colN:0,ai:{x:-1.8},stat:{drops:0,near:0,top:0,maxCombo:0,stomp:0,crash:0},pitchRun:0,dropT:0,gatePos:null,fade:0,overT:0,orbit:0});
-    this.parts.length=0;this.R.splats.fill(0);this.W.update(this.P.s,760,140,true);}
+  reset(demo,mp){this.demo=demo;this.mp=mp||null;this.dif=mp?mp.diff:demo?1:this.wantDif;this.D=DIFF[this.dif];this.raceT=0;this.flow=0;this.rowA=[];this.rowS=[0];this.rowOpen=1;this.spec=0;this.charge=.35;this.rocket=0;this.slowmo=0;this.smash=0;this.crash0=0;this.pack=PACKS[Prog.pack]&&Prog.has(Prog.pack)?Prog.pack:'ink';const sd=mp?mp.seed:Math.random()*1e9|0;this.W.goal=mp?mp.len:NCH;this.W.reset(sd);this.seg=[];this.lapT0=0;this.lapTime=0;this.rowR=mulberry(sd+4242);this.hits=new Set();this.skill=null;this.shield=0;this.magnet=0;const t0=this.W.sid(0);this.P={s:START,x:-1.8,v:demo?50:0,vx:0,y:0,vy:0,steer:0,yaw:0,roll:0,pitch:0,hp:100,nitro:demo?0:.35,boost:0,slide:0,dir:1,inv:0,jumps:0,spin:0,wheel:0,air:0,flip:0,fdir:1,gr:0,cut:0,pop:0,spool:0,wing:0,dead:0,hop:0,sq:0,sqv:0};
+    Object.assign(this,{lap:0,color:demo?.55:0,colR:0,score:0,combo:0,comboT:0,clock:Math.round(35*this.D.time[0]),elapsed:0,full:false,wave:-1,themeA:t0,themeB:t0,chapter:0,camT:{chase:+(CH[t0].mode==='chase'),top:+(CH[t0].mode==='top'),side:+(CH[t0].mode==='side')},camYaw:null,camX:-1.8,camY:0,
+      shake:0,hit:0,slow:1,wash:0,scrape:0,colSum:0,colN:0,ai:{x:-1.8},stat:{drops:0,near:0,top:0,maxCombo:0,stomp:0,crash:0},pitchRun:0,dropT:0,gatePos:null,fade:0,overT:0,orbit:0});
+    this.cursors(sd);this.parts.length=0;this.R.splats.fill(0);this.W.update(this.P.s,760,140,true);}
+  // 道具和车流从头铺起。同一颗种子铺出来永远一样
+  cursors(sd){Object.assign(this,{cars:[],items:[],obs:[],live:new Map(),rg:{c:mulberry(sd+1),d:mulberry(sd+2),o:mulberry(sd+3),p:mulberry(sd+4),k:mulberry(sd+5),h:mulberry(sd+6)},spawnS:START+130,dropS:START+45,obsS:START+420,padS:START+300,boxS:START+190,holeS:START+700});}
   // plain: 不含车型加成, 车流排距用它, 这样换车不会改变路况
-  S(m,plain){const q=SPEED[m],k=this.D.k,c=plain||m==='side'?{v:1,a:1}:this.my;return{v:q.v*k*c.v,b:q.b*k*c.v,t:q.t,a:q.a*(.6+.4*k)*c.a};}
+  dv(key,c=this.chapter){const a=this.D[key];return lerp(a[0],a[1],lv(c));}
+  S(m,plain,ch){const q=SPEED[m],k=this.dv('k',ch),c=plain||m==='side'?{v:1,a:1}:this.my;return{v:q.v*k*c.v,b:q.b*k*c.v,t:q.t,a:q.a*(.6+.4*k)*c.a};}
   // 每章有一条边道封闭施工: 路障只放这里, 车流不走这里
   works(c){return hash(this.W.sd%991+c*17.3)<.5?0:3;}
   lanes(c){const w=this.works(c);return[0,1,2,3].filter(l=>l!==w);}
@@ -1497,30 +1704,42 @@ class Game{
   get sid(){return this.W.sid(this.chapter);}
   /* ---- 生成 ---- */
   clear(s){const c=this.W.ch(s),G=this.W.gates;return s-G[c]>(c?95:0)&&G[c+1]-s>85;}
+  // 岔路 (连同前后并线的一段) 里不放路障和坑洞; 颜料多半在近路那一侧
+  inFork(s,a=60,b=60){const f=this.W.fork(s);return f&&s>f.a-a&&s<f.b+b?f:null;}
   spawn(){const P=this.P,H=P.s+(this.mode==='chase'?620:260),W=this.W,D=this.D,ch=s=>W.ch(s),md=s=>CH[W.sid(W.ch(s))].mode;
-    while(this.spawnS<H)seeded(this.rg.c,()=>{const s=this.spawnS;if(md(s)==='side'&&this.clear(s))this.sideSet(s);this.spawnS+=md(s)==='side'?this.S('side').v*D.jump*rand(1,1.3):50;});
-    while(this.dropS<H)seeded(this.rg.d,()=>{const s=this.dropS,L=this.lanes(ch(s)),i0=rand(3)|0,a=L[i0],b=L[clamp(i0+pick([-1,0,1]),0,2)],m=pick([M.DROP1,M.DROP2,M.DROP3]);if(md(s)!=='side'&&this.clear(s)&&this.clear(s+44))for(let i=0;i<6;i++)this.items.push({k:'drop',s:s+i*7.5,x:lerp(LANES[a],LANES[b],smooth(0,5,i)),y:.55,m,id:rand(9)});this.dropS+=rand(74,112);});
-    while(this.obsS<H)seeded(this.rg.o,()=>{const s=this.obsS;if(md(s)!=='side'&&this.clear(s)&&this.clear(s-70)){const l=this.works(ch(s)),d=l?1:-1;this.obs.push({k:'barrier',s,x:LANES[l],w:2.7,h:1.2});for(let i=1;i<7;i++)this.obs.push({k:'cone',s:s-i*8,x:LANES[l]+d*(i*.42-1.3),w:.5,h:.9});}this.obsS+=rand(230,340)*D.obs;});
+    while(this.spawnS<H)seeded(this.rg.c,()=>{const s=this.spawnS;if(md(s)==='side'&&this.clear(s))this.sideSet(s);this.spawnS+=md(s)==='side'?this.S('side',0,ch(s)).v*this.dv('jump',ch(s))*rand(1,1.3):50;});
+    while(this.dropS<H)seeded(this.rg.d,()=>{const s=this.dropS,L=this.lanes(ch(s)),i0=rand(3)|0,f=this.inFork(s,100),fl=rand()<.7,q0=RNG()<.5,e=f&&(fl?f.hard:-f.hard)<0?0:2,a=f?e+q0:L[i0],b=f?e+1-q0:L[clamp(i0+pick([-1,0,1]),0,2)],m=pick([M.DROP1,M.DROP2,M.DROP3]);if(md(s)!=='side'&&this.clear(s)&&this.clear(s+44))for(let i=0;i<6;i++)this.items.push({k:'drop',s:s+i*7.5,x:lerp(LANES[a],LANES[b],smooth(0,5,i)),y:.55,m,id:rand(9)});this.dropS+=rand(74,112);});
+    while(this.obsS<H)seeded(this.rg.o,()=>{const s=this.obsS;if(md(s)!=='side'&&this.clear(s)&&this.clear(s-70)&&!this.inFork(s,200,190)){const l=this.works(ch(s)),d=l?1:-1;this.obs.push({k:'barrier',s,x:LANES[l],w:2.7,h:1.2});for(let i=1;i<7;i++)this.obs.push({k:'cone',s:s-i*8,x:LANES[l]+d*(i*.42-1.3),w:.5,h:.9});}this.obsS+=rand(230,340)*this.dv('obs',ch(s));});
+    // 坑洞: 比车道窄, 挪半个车身就能躲, 也能跳过去
+    while(this.holeS<H)seeded(this.rg.h,()=>{const s=this.holeS,x=LANES[pick(this.lanes(ch(s)))]+rand(-.7,.7);if(md(s)==='chase'&&this.clear(s)&&!this.inFork(s,40))this.obs.push({k:'hole',s,x,w:.9,h:.45});this.holeS+=rand(.6,1.4)*this.dv('hole',ch(s));});
     while(this.padS<H)seeded(this.rg.p,()=>{const s=this.padS,x=LANES[pick(this.lanes(ch(s)))];if(md(s)!=='side'&&this.clear(s))this.items.push({k:'pad',s,x,y:0,id:1});this.padS+=rand(330,520);});
     while(this.boxS<H)seeded(this.rg.k,()=>{const s=this.boxS,sd=md(s)==='side',x=sd?0:LANES[pick(this.lanes(ch(s)))],q=RNG();if(this.clear(s))this.items.push({k:q<[.6,.36,.25][this.dif]?'heal':'box',s,x,y:sd?3.1:1.15,id:rand(9)});this.boxS+=rand(170,270);});}
   /* 车流队形: 所有车排成若干"排", 全部同速, 所以排与排永远不会合拢。
      每排只占 1~2 条道, 必留一条空道, 且空道相对上一排最多挪一格 —— 保证任何时候都有路可走。
      整条队伍从起点前方一直排到终点, 不循环不瞬移: 车不会凭空消失, 也不会从背后冒出来。
      单机时队伍速度不超过玩家; 联机时由比赛时钟决定, 每台电脑看到同一批车。 */
-  get gap(){return(this.S('chase',1).v-(this.mp?20:27))*this.D.sec;}
-  row(i){while(this.rowA.length<=i){const R=this.rowR,D=this.D,two=R()<D.two&&this.rowA.length>3;this.rowOpen=clamp(this.rowOpen+(R()*3|0)-1,0,2);const o=[0,1,2].filter(k=>k!==this.rowOpen),b=two?o:[o[R()*2|0]];this.rowA.push(b.map(k=>({k,z:R(),p:R()})));}return this.rowA[i];}
+  // 第 i 排: rowS 是它离队首多远。越往后排得越密; 玩家追上第 i 排时大约跑到 1.6 倍的地方, 按那时的难度算
+  row(i){while(this.rowA.length<=i){const R=this.rowR,n=this.rowA.length,c=this.rowS[n]*(this.mp?1.45:1.65)/1550,two=R()<this.dv('two',c)&&n>3;this.rowOpen=clamp(this.rowOpen+(R()*3|0)-1,0,2);const o=[0,1,2].filter(k=>k!==this.rowOpen),b=two?o:[o[R()*2|0]],h=R()<.5;
+      // 会变道的车: 只在单车排, 只在另外两格之间换, 所以那条空道始终是空的
+      const mv=R()<this.dv('mv',c)&&!two&&this.rowOpen!==1&&n>3?o[0]+o[1]-b[0]:-1;this.rowA.push(b.map(k=>({k,z:R(),p:R(),h,mv,two})));this.rowS.push(this.rowS[n]+(66*this.dv('k',c)-(this.mp?20:27))*this.dv('sec',c));}return this.rowA[i];}
+  rowAt(d){let i=0,j=this.rowS.length-1;while(this.rowS[j]<d){this.row(j);j=this.rowS.length-1;}while(i<j){const m=i+j>>1;this.rowS[m]<d?i=m+1:j=m;}return i;}
   // 第 u 格的车在里程 s 处的横向位置: 过章节时平滑并线。
   // 横版章节只留一条路: 其他车提前靠左驶上后方高架, 过完再下来, 不会跟玩家重叠造成误会
-  carX(u,s){const W=this.W,c=W.ch(s),G=W.gates,side=q=>CH[W.sid(q)].mode==='side',X=q=>LANES[this.lanes(q)[u.k]],v=W.via(s);if(v.w>=1||side(c))return VIA.x;let x=X(c);const e=G[c+1]-s;if(!side(c+1))x=lerp(x,X(c+1),smooth(130,20,e));return lerp(x,VIA.x,v.w);}
-  mpCars(){const P=this.P,W=this.W,t=this.raceT,g=this.gap,s0=START+190+this.flow,seen=new Set();for(let i=Math.max(0,Math.floor((P.s-70-s0)/g));;i++){const base=s0+i*g;if(base>P.s+680)break;const row=this.row(i);
+  carX(u,s,q=0){const W=this.W,c=W.ch(s),G=W.gates,side=q=>CH[W.sid(q)].mode==='side',X=q=>{const L=this.lanes(q),a=LANES[L[u.k]];return u.mv<0?a:lerp(a,LANES[L[u.mv]],this.sway(u,s));},v=W.via(s);if(v.w>=1||side(c))return VIA.x;let x=X(c);const e=G[c+1]-s;if(!side(c+1))x=lerp(x,X(c+1),smooth(130,20,e));
+    // 岔路: 每排在近路放一台 (里外道不定), 双车排的另一台走大路外道, 所以两边各自都有空道
+    const f=W.forks[c];if(f){const w=smooth(f.a-240,f.a-110,s)*smooth(f.b+150,f.b+40,s);if(w>0){const hd=!u.two||(q===0)===(f.hard<0);x=lerp(x,hd?f.hard*(u.h?1.8:5.4):-f.hard*5.4,w);}}
+    return lerp(x,VIA.x,v.w);}
+  sway(u,s){return smooth(.35,.65,.5-.5*Math.cos(s*.021+u.p*TAU));}
+  blink(u,s){if(u.mv<0||this.W.fork(s)&&this.inFork(s,240,150))return 0;const a=this.sway(u,s-16),b=this.sway(u,s+14);return Math.abs(a-b)>.02;}
+  mpCars(){const P=this.P,W=this.W,t=this.raceT,s0=START+190+this.flow,seen=new Set();for(let i=Math.max(0,this.rowAt(P.s-70-s0)-1);;i++){const row=this.row(i),base=s0+this.rowS[i];if(base>P.s+680)break;
       row.forEach((u,q)=>{const id=i+'_'+q,s=base+(q?2.5+7.5*smooth(0,.3,W.via(base).w):0);if(this.hits.has(id))return;let o=this.live.get(id);const sid=W.sid(W.ch(s));
         if(!o){const ks=sid===6&&u.z>.55?'moto':['hatch','car','suv','tesla','gclass','truck','hatch','suv'][u.z*8|0],pc=PAINT;o={k:ks,nid:id,yaw:0,y:0,m:pc[u.p*pc.length|0],id:u.z*90,s};this.live.set(id,o);this.cars.push(o);}
-        const a=this.D.sway*(1-.5*this.camT.top),px=o.x;{const vi=W.via(s);o.x=this.carX(u,s)+Math.sin(t*.9+u.p*TAU)*a*(1-vi.w);o.y=vi.y;}{const a=W.via(s-2),b=W.via(s+2);o.pt=Math.atan((b.y-a.y)/4);o.yaw=b.w!==a.w?Math.atan((this.carX(u,s+2)-this.carX(u,s-2))/4):px===undefined?0:damp(o.yaw,clamp((o.x-px)*1.6,-.25,.25),6,.016);}o.c=W.ch(s);o.s=s;o.v=o.cv=this.flowV;seen.add(o);});}
+        const a=this.dv('sway')*(u.mv<0?1-.5*this.camT.top:.3)*(this.inFork(s,240,150)?.5:1),px=o.x;o.blink=this.blink(u,s);{const vi=W.via(s);o.x=this.carX(u,s,q)+Math.sin(t*.9+u.p*TAU)*a*(1-vi.w);o.y=vi.y;}{const a=W.via(s-2),b=W.via(s+2);o.pt=Math.atan((b.y-a.y)/4);o.yaw=b.w!==a.w?Math.atan((this.carX(u,s+2,q)-this.carX(u,s-2,q))/4):px===undefined?0:damp(o.yaw,clamp((o.x-px)*1.6,-.25,.25),6,.016);}o.c=W.ch(s);o.s=s;o.v=o.cv=this.flowV;seen.add(o);});}
     this.cars=this.cars.filter(o=>o.hit||!o.nid||seen.has(o));for(const[k,o]of this.live)if(!seen.has(o))this.live.delete(k);}
   sideSet(s){const t=RNG(),m=pick([M.DROP1,M.DROP2,M.DROP3]),arc=(h,n,w)=>{for(let i=0;i<n;i++){const u=i/(n-1)*2-1;this.items.push({k:'drop',s:s+u*w,x:0,y:.7+h*(1-u*u),m,id:rand(9)});}};
     if(t<.4){this.obs.push({k:'barrier',s,x:0,w:2.7,h:1.2,yaw:PI/2});arc(2.3,5,8);}
     else if(t<.68||(t<.84&&this.dif===0)){this.obs.push({k:'crate',s,x:0,w:1.5,h:1.5});arc(2.6,5,8);}
-    else if(t<(this.dif===2?.84:.76)){for(let q=0;q<2;q++)this.obs.push({k:'crate',s,x:0,w:1.5,h:1.5,b:q*1.5});arc(4.4,7,11);}
+    else if(t<(this.dif===2?.8:.76)){for(let q=0;q<2;q++)this.obs.push({k:'crate',s,x:0,w:1.5,h:1.5,b:q*1.5});arc(4.4,7,11);}
     else{const k=pick(['hatch','suv','car','bmw']);this.obs.push({k:'parked',ck:k,s,x:0,w:1.8,h:KIND[k].h,m:pick(PAINT),id:rand(90)});arc(2.9,5,9);}}
   /* ---- 粒子 ---- */
   puff(s,x,y,n,o={}){const p=this.W.at(s,x,y),F=[Math.sin(p.h),0,-Math.cos(p.h)],Rr=[Math.cos(p.h),0,Math.sin(p.h)];
@@ -1529,9 +1748,14 @@ class Game{
   say(t,c=''){if(!this.demo)UI.pop(t,c);}
   addCombo(){this.combo++;this.comboT=this.pack==='rainbow'?6.7:4.2;if(!this.demo)Prog.max('combo',this.combo);this.stat.maxCombo=Math.max(this.stat.maxCombo,this.combo);}
   get mult(){return Math.min(6,1+this.combo*.25)*(this.full?2:1);}
-  hurt(d,big){const P=this.P;if(this.demo)d=0;d*=this.D.dmg*this.my.d*(this.pack==='armor'?.65:1);if(this.shield>0&&big){this.shield=0;P.inv=1;this.shake=.5;Snd.fx('shield');this.say('护盾挡住','near');return;}P.hp=Math.max(0,P.hp-d);P.inv=big?1.1:.35;this.shake=Math.max(this.shake,big?1:.45);this.hit=big?1:.4;this.combo=0;this.color=Math.max(0,this.color-(big?.24:.06));this.full=this.full&&this.color>.9;if(big){this.wash=1;this.stat.crash++;this.splat(3);this.slowT=.09;Snd.fx('crash');}else Snd.fx('bump');
+  hurt(d,big){const P=this.P;if(this.demo)d=0;d*=this.dv('dmg')*this.my.d*(this.pack==='armor'?.65:1);if(this.shield>0&&big){this.shield=0;P.inv=1;this.shake=.5;Snd.fx('shield');this.say('护盾挡住','near');return;}P.hp=Math.max(0,P.hp-d);P.inv=big?1.1:.35;this.shake=Math.max(this.shake,big?1:.45);this.hit=big?1:.4;this.combo=0;this.color=Math.max(0,this.color-(big?.24:.06));this.full=this.full&&this.color>.9;if(big){this.wash=1;this.stat.crash++;this.splat(3);this.slowT=.09;Snd.fx('crash');}else Snd.fx('bump');
     if(P.hp<=0&&!P.dead&&!this.demo)this.wreck();}
-  wreck(){const P=this.P;P.dead=1;if(this.mp){this.reviveT=2;this.say('报废, 2 秒后重来','full');}else this.over('车辆报废');}
+  wreck(){const P=this.P;P.dead=1;if(this.mp){this.phase='over';this.overT=0;this.shown=false;this.say('车辆报废','full');Snd.fx('over');const f={t:'out',s:+P.s.toFixed(1),score:Math.round(this.score)};if(Net.ws)Net.send(f);else Net.recv({...f,from:Net.id});}else this.over('车辆报废');}
+  // 观战: 镜头和路况都跟着朋友 id 走, 自己的车收起来。跳到很远的地方时要把那一段路重新铺好
+  watch(id){const p=Net.peers.get(id);if(!p)return;const P=this.P,far=p.s<P.s-30||p.s>P.s+400;this.spec=id;this.phase='watch';this.shown=false;Object.assign(P,{s:p.s,x:p.x,y:0,vx:0,steer:0,spin:0,boost:0,flip:0,dead:0,slide:0,jet:0,wing:0});
+    if(far){const W=this.W,c=this.chapter=W.ch(p.s),i=W.sid(c);this.themeA=this.themeB=i;this.wave=-1;for(const k in this.camT)this.camT[k]=+(CH[i].mode===k);this.camYaw=null;this.cursors(this.W.sd);W.update(p.s,CH[i].mode==='chase'?500:300,60,true);}
+    this.color=.75;UI.watch(p?id:0);}
+  follow(){const P=this.P,p=Net.peers.get(this.spec);if(p){P.s=p.s;P.x=p.x;P.y=p.y;P.v=p.v;}P.vx=0;this.color=.75;}
   over(why){if(this.phase!=='run')return;this.phase='over';this.overT=0;this.why=why;Snd.fx('over');}
   // 被撞的东西整个飞出路外: 先抛高, 落地点一定在护栏以外, 期间不再参与碰撞, 也不会回到车道上
   launch(c,dx,v0,soft){const P=this.P,side=this.mode==='side',d=side?-1:Math.abs(dx)>.35?Math.sign(dx):(c.x>=0?1:-1),T=soft?.5:.62;
@@ -1545,20 +1769,20 @@ class Game{
     if(k==='rocket'){this.rocket=3;P.vy=9;P.y=Math.max(P.y,.02);Snd.fx('boost');}
     if(k==='time'){this.slowmo=5;P.nitro=Math.min(1,P.nitro+.35);Snd.fx('shield');}
     if(k==='rainbow'){this.smash=6;this.color=1;Snd.fx('full');this.party(3);if(!this.full){this.full=true;Prog.add('full');Prog.stamp(this.sid,'full');}}
-    if(k==='ink'){Snd.fx('ink');this.color=Math.min(1,this.color+.2);let n=0;for(const c of this.cars)if(!c.hit&&c.s>P.s-4&&c.s<P.s+85&&Math.abs(c.x-P.x)<13){this.launch(c,c.x-P.x,P.v);n++;}for(const o of this.obs)if(!o.fly&&o.s>P.s&&o.s<P.s+50&&o.k!=='parked'){o.fly=1;o.fs=P.v+10;o.fx=(o.x<P.x?-1:1)*16;o.fy=11;o.fr=6;n++;}
+    if(k==='ink'){Snd.fx('ink');this.color=Math.min(1,this.color+.2);let n=0;for(const c of this.cars)if(!c.hit&&c.s>P.s-4&&c.s<P.s+85&&Math.abs(c.x-P.x)<13){this.launch(c,c.x-P.x,P.v);n++;}for(const o of this.obs)if(!o.fly&&o.s>P.s&&o.s<P.s+50&&o.k!=='parked'&&o.k!=='hole'){o.fly=1;o.fs=P.v+10;o.fx=(o.x<P.x?-1:1)*16;o.fy=11;o.fr=6;n++;}
       for(let i=0;i<4;i++)this.puff(P.s+8+i*10,P.x,1,6,{m:pick([M.DROP1,M.DROP2,M.DROP3]),r:.6,l:.8,sp:9,up:6,f:P.v,gr:1});this.score+=n*80*this.mult;if(this.mp)Net.send({t:'ink'});}
     this.say(PACKS[k].e+'!','full');}
   inked(n){this.splat(8);for(let i=0;i<8;i++)this.R.splats[i*4+3]=2.6;Snd.fx('ink');this.say(n+' 泼了你一脸墨','full');}
   /* ---- 主更新 ---- */
   update(dt){this.time+=dt;const P=this.P;
     if(this.slowT>0){this.slowT-=dt;dt*=.12;}else if(this.phase==='over'&&P.dead&&!this.mp)dt*=.45;
-    if(this.mp){this.raceT=(performance.now()-this.mp.t0)/1000;if(P.dead&&(this.reviveT-=dt)<=0){P.dead=0;P.hp=60;P.spin=0;P.inv=2.5;P.v=20;}}
+    if(this.mp)this.raceT=(performance.now()-this.mp.t0)/1000;
     this.shield=Math.max(0,this.shield-dt);this.magnet=Math.max(0,this.magnet-dt);this.rocket=Math.max(0,this.rocket-dt);this.slowmo=Math.max(0,this.slowmo-dt);this.smash=Math.max(0,this.smash-dt);if(this.smash>0)this.color=1;
     if(this.phase==='count'){const n=Math.ceil(this.cd);this.cd-=dt;if(Math.ceil(this.cd)!==n){const q=Math.ceil(this.cd);if(q>0){UI.big(q);Snd.fx('count');}else{UI.big('走!');Snd.fx('count',1);this.phase='run';UI.card(this.sid);}}}
-    if(this.phase==='over'){this.overT+=dt;if(this.overT>(P.dead?.9:1.6)&&!this.shown){this.shown=true;this.mp?Net.showRank():UI.result(this);}}
+    if(this.phase==='over'){this.overT+=dt;if(this.overT>(P.dead?.9:1.6)&&!this.shown){this.shown=true;this.mp?Net.after():UI.result(this);}}
     const run=this.phase==='run'||this.demo;
     if(run&&!this.demo&&this.mp)this.elapsed=this.raceT;else if(run&&!this.demo){this.elapsed+=dt;this.clock-=dt;if(this.clock<10&&Math.ceil(this.clock)!==this.lastSec){this.lastSec=Math.ceil(this.clock);Snd.fx('warn');}if(this.clock<=0){this.clock=0;this.over('时间到');}}
-    this.drive(dt,run);this.traffic(dt);this.pickups(dt);this.gate(dt);this.spawnTick(dt);
+    this.spec?this.follow():this.drive(dt,run);this.traffic(dt);if(!this.spec)this.pickups(dt);this.gate(dt);this.spawnTick(dt);
     for(let i=this.parts.length-1;i>=0;i--){const q=this.parts[i];q.t+=dt;if(q.t>q.l){this.parts.splice(i,1);continue;}q.vy-=12*q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vx*=1-1.5*dt;q.vz*=1-1.5*dt;}
     if(this.comboT>0&&(this.comboT-=dt)<=0)this.combo=0;
     this.shake=damp(this.shake,0,5,dt);this.hit=damp(this.hit,0,7,dt);this.wash=damp(this.wash,0,5,dt);for(let i=0;i<8;i++)this.R.splats[i*4+3]=Math.max(0,this.R.splats[i*4+3]-dt*.8);
@@ -1575,7 +1799,7 @@ class Game{
   pilot(){ // 标题画面与测试用的自动驾驶
     const P=this.P,m=this.mode,near=1.25;let jump=false;
     if(m==='side'){const all=[...this.obs,...this.cars].filter(o=>!o.gone);const t=all.filter(o=>o.s>P.s&&o.s-P.s<P.v*.44+1.5&&!o.hit).sort((a,b)=>a.s-b.s)[0];if(t&&P.y<=0)jump=true;if(t&&P.jumps===1&&P.vy<1&&(this.obs.some(o=>o.b>0&&Math.abs(o.s-P.s)<12)))jump=true;return{x:0,gas:true,brake:false,boost:false,drift:false,jump};}
-    let best=null,bs=-1e9;for(const x of LANES){let q=-Math.abs(x-P.x)*2.2;for(const o of[...this.cars,...this.obs]){const d=o.s-P.s,rel=P.v-(o.v||0);if(d>-7&&Math.abs(o.x-x)<2.4){const T=d/Math.max(4,rel);if(T<3.2)q-=(3.4-Math.max(0,T))*22;}}
+    let best=null,bs=-1e9;for(const x of LANES){let q=-Math.abs(x-P.x)*2.2-(x*P.x<0&&(this.W.split(P.s+30)>.1||this.W.split(P.s)>.1)?1e4:0);for(const o of[...this.cars,...this.obs]){const d=o.s-P.s,rel=P.v-(o.v||0);if(d>-7&&Math.abs(o.x-x)<2.4){const T=d/Math.max(4,rel);if(T<3.2)q-=(3.4-Math.max(0,T))*22;}}
       for(const o of this.items){const d=o.s-P.s;if(d>4&&d<85&&Math.abs(o.x-x)<1.2)q+=2.6;}if(q>bs){bs=q;best=x;}}
     const d=best-P.x;const hop=P.hop<=0&&this.cars.some(o=>!o.hit&&o.k!=='truck'&&Math.abs(o.x-P.x)<1.7&&o.s-P.s>5&&o.s-P.s<(P.v-(o.cv||o.v))*.42);return{x:Math.abs(d)<.25?0:clamp(d*near,-1,1),gas:true,brake:false,boost:P.nitro>.55||(P.boost>0&&P.nitro>.02),drift:false,jump:hop,use:Math.random()<.01};}
   drive(dt,run){const P=this.P,m=this.mode,S=this.S(m);let I=this.demo||this.auto?this.pilot():this.input();if(!run||P.dead)I={x:0,gas:false,brake:false};if(I.use)this.use();
@@ -1585,14 +1809,17 @@ class Game{
     const vm=P.boost?S.b:S.v,r=P.v/vm;let a=run&&I.gas?S.a*(P.boost?E.nos:1)*(1-r*r)*lerp(E.lo,E.hi,sat(r)):0;
     // 每台车的脾气: 涡轮要先憋一下; 有挡位的车换挡会断一下油门, 再回火
     if(E.lag){P.spool=I.gas&&!I.brake&&run?Math.min(1,P.spool+dt/E.lag):Math.max(0,P.spool-dt*2);a*=.62+.5*P.spool*P.spool;}
-    const gr=[14,25,37,50,64].filter(q=>P.v>q*this.D.k).length;if(gr>P.gr&&run&&I.gas&&E.shift&&m!=='side'){P.cut=E.shift;P.pop=.16;if(E.pop&&!this.demo)Snd.fx('pop');}P.gr=gr;P.pop=Math.max(0,P.pop-dt);if(P.cut>0){P.cut-=dt;a*=.15;}if(r>1)a=-(P.v-vm)*1.6-2;if(I.brake)a=-26;if(!run)a=this.phase==='over'?-16:-9;P.v=clamp(P.v+a*dt,0,120);
+    const gr=[14,25,37,50,64].filter(q=>P.v>q*this.dv('k')).length;if(gr>P.gr&&run&&I.gas&&E.shift&&m!=='side'){P.cut=E.shift;P.pop=.16;if(E.pop&&!this.demo)Snd.fx('pop');}P.gr=gr;P.pop=Math.max(0,P.pop-dt);if(P.cut>0){P.cut-=dt;a*=.15;}if(r>1)a=-(P.v-vm)*1.6-2;if(I.brake)a=-26;if(!run)a=this.phase==='over'?-16:-9;P.v=clamp(P.v+a*dt,0,120);
     // 横向: 松手立即停止横移并守住车道, 没有任何自行漂移
     P.steer=damp(P.steer,I.x,I.x?9:20,dt);const lat=(m==='top'?9.5:11)*this.my.h*sat(P.v/14);
     const sl=I.drift&&I.x&&P.v>20&&m!=='side'?1:0;if(sl&&P.slide<.1)P.dir=Math.sign(I.x);P.slide=damp(P.slide,sl,sl?7:5,dt);
     if(P.slide>.4&&run){P.nitro=Math.min(1,P.nitro+dt*(this.pack==='time'?.23:.15));P.v-=4.5*dt;if(Math.random()<dt*26)for(const q of[-.7,.7])this.puff(P.s-1.4,P.x+q,.25,1,{r:.34,l:.7,up:1.1,sp:.8,f:P.v*.35,g:-.05,gr:1.4});}
     P.vx=damp(P.vx,P.steer*lat*(1+.3*P.slide),18,dt);if(m==='side'){P.vx=0;P.x=damp(P.x,0,3,dt);}
-    P.s+=P.v*dt;P.x+=P.vx*dt;
-    const lim=m==='side'?99:HALF+.35-.9;this.scrape=0;if(Math.abs(P.x)>lim){P.x=Math.sign(P.x)*lim;if(P.v>12&&Math.abs(P.vx)>1){this.scrape=1;P.v-=9*dt;if(!this.demo&&run)P.hp=Math.max(0,P.hp-4*dt);this.shake=Math.max(this.shake,.18);if(Math.random()<dt*45)this.puff(P.s-rand(-1.5,2),P.x+Math.sign(P.x)*.95,.55,1,{m:M.SPARK,k:'cube',r:.09,l:.4,up:3.5,sp:2,f:P.v*.6});if(P.hp<=0&&run&&!this.demo&&!P.dead)this.wreck();}P.vx=0;}
+    // 弯道内侧路程短, 岔路的近路也短一点点; 只影响里程, 方向盘不会被拉走
+    const at=this.W.at(P.s,0),sp=m==='chase'?this.W.split(P.s):0,fk=sp>1?this.W.fork(P.s):null;
+    P.s+=P.v*dt*(m==='side'?1:1/(1-clamp(at.k*P.x,-.06,.06)))*(fk?(P.x*fk.hard>0?1.05:.985):1);P.x+=P.vx*dt;
+    const mn=1.7*smooth(.05,1.1,sp);if(mn>0&&Math.abs(P.x)<mn)P.x=(P.x||P.vx||1)<0?-mn:mn;
+    const lim=m==='side'?99:HALF+.35-.9;this.scrape=0;if(Math.abs(P.x)>lim||(mn>1.6&&Math.abs(P.x)<=mn&&P.x*P.vx<0)){if(Math.abs(P.x)>lim)P.x=Math.sign(P.x)*lim;if(P.v>12&&Math.abs(P.vx)>1){this.scrape=1;P.v-=9*dt;if(!this.demo&&run)P.hp=Math.max(0,P.hp-4*dt);this.shake=Math.max(this.shake,.18);if(Math.random()<dt*45)this.puff(P.s-rand(-1.5,2),P.x+Math.sign(P.x)*(Math.abs(P.x)>3?.95:-.95),.55,1,{m:M.SPARK,k:'cube',r:.09,l:.4,up:3.5,sp:2,f:P.v*.6});if(P.hp<=0&&run&&!this.demo&&!P.dead)this.wreck();}P.vx=0;}
     // 跳跃 (横版章节)
     P.hop=Math.max(0,P.hop-dt);P.jb=I.jump?.16:Math.max(0,(P.jb||0)-dt);   // 早按一点点也算数
     if(run&&P.jb>0&&P.jumps<(m==='side'?2:1)&&(m==='side'||P.hop<=0)&&!P.dead){P.vy=P.jumps?11.5:m==='side'?12.6:13.4;P.hop=(this.pack==='rocket'?.95:1.9)*(this.my.hop||1);P.sqv=4.5;P.jumps++;P.jb=0;P.y=Math.max(P.y,.01);Snd.fx('jump');for(const q of[[-.8,1.2],[.8,1.2],[-.8,-1.3],[.8,-1.3]])this.puff(P.s+q[1]+1,P.x+q[0]*1.3,P.y+.15,4,{r:.42,l:.7,sp:4.5,up:.5,f:P.v*.8,g:0,gr:2.1});if(E.ev&&m!=='side'&&!CALM){P.flip=.001;P.fdir=I.x<0?1:I.x>0?-1:-P.fdir;}}
@@ -1611,7 +1838,7 @@ class Game{
         const out=Math.abs(c.x)>11,gy=out?this.W.terr(this.W.sid(this.W.ch(c.s)),c.x,c.s):0;if(c.y<gy&&c.vy<0){if(!c.land){c.land=1;Snd.fx('bump');this.puff(c.s,c.x,gy+.4,9,{r:.6,l:.9,sp:5,up:4,gr:1.5});}if(out){c.y=gy;c.vy*=-.35;c.v*=.5;c.vx*=.5;c.w*=.5;c.rr*=.5;c.pr*=.5;}else{c.y=gy;c.vy=9;}}
         if(c.land&&c.y<=gy+.05){c.v=damp(c.v,0,3,dt);c.w=damp(c.w,0,4,dt);c.rr=damp(c.rr,0,5,dt);c.pr=damp(c.pr,0,5,dt);c.vx=damp(c.vx,0,3,dt);}if(c.ft>15||c.s<P.s-50)c.gone=true;continue;}
 
-      if(c.y>2.5)continue;
+      if(c.y>2.5||this.spec)continue;
       // 碰撞
       const K=KIND[c.k],MK=KIND[this.my.k],la=(MK.l-.15+K.l)/2*scale,wa=(MK.w-.14+K.w)/2*scale-.12,ds=c.s-P.s,dx=c.x-P.x,ax=Math.abs(dx);
       if(Math.abs(ds)<la&&ax<wa&&P.y<c.y+K.h*scale-.1&&P.y+1.2>c.y){
@@ -1624,9 +1851,10 @@ class Game{
           this.puff(P.s+2.6,P.x,.8,9,{r:.42,l:.55,sp:6,up:4,f:P.v*1.15,gr:1.3});this.puff(P.s+2.3,P.x,.8,14,{m:pick([M.BLACK,M.GREY,M.SPARK]),k:'cube',r:.17,l:1.1,sp:9,up:9,f:P.v});}
       }else if(!c.passed&&ds<-1&&P.y>K.h*scale-.3&&ax<wa&&this.mode!=='side'){c.passed=1;this.addCombo();if(!this.demo){Prog.add('fly');this.gain(.08);}const pts=Math.round(140*this.mult);this.score+=pts;P.nitro=Math.min(1,P.nitro+.12);if(!this.demo)this.say(`飞跃 +${pts}`,'near');Snd.fx('near',this.combo);}
       else if(!c.passed&&ds<-1&&this.mode!=='side'){c.passed=1;const gap=ax-wa;if(gap<1.5&&P.v-c.cv>8&&P.inv<=0){this.addCombo();this.stat.near++;if(!this.demo){Prog.add('near');this.gain(.08);}const pts=Math.round(100*this.mult);this.score+=pts;P.nitro=Math.min(1,P.nitro+.13*(this.pack==='time'?1.5:1));if(!this.demo)this.say(`擦身 +${pts}`,'near');Snd.fx('near',this.combo);}}}
-    for(const o of this.obs){if(o.gone||o.fly){if(o.fly){o.t=(o.t||0)+dt;o.s+=o.fs*dt;o.x+=o.fx*dt;o.fy-=26*dt;o.y=(o.y||0)+o.fy*dt;o.r=(o.r||0)+o.fr*dt;const fy=Math.abs(o.x)>9?this.W.terr(this.W.sid(this.W.ch(o.s)),o.x,o.s):0;if(o.y+(o.b||0)<fy){o.y=fy-(o.b||0);o.fy*=-.3;o.fs*=.6;o.fx*=.6;o.fr*=.5;}if(o.t>12)o.gone=1;}continue;}
+    if(!this.spec)for(const o of this.obs){if(o.gone||o.fly){if(o.fly){o.t=(o.t||0)+dt;o.s+=o.fs*dt;o.x+=o.fx*dt;o.fy-=26*dt;o.y=(o.y||0)+o.fy*dt;o.r=(o.r||0)+o.fr*dt;const fy=Math.abs(o.x)>9?this.W.terr(this.W.sid(this.W.ch(o.s)),o.x,o.s):0;if(o.y+(o.b||0)<fy){o.y=fy-(o.b||0);o.fy*=-.3;o.fs*=.6;o.fx*=.6;o.fr*=.5;}if(o.t>12)o.gone=1;}continue;}
       if(o.k==='parked'&&P.y>.55&&P.vy<0&&Math.abs(o.s-P.s)<4&&P.y<o.h+.1){const c={k:o.ck,s:o.s,x:0,m:o.m,id:o.id,y:0,yaw:0,c:this.W.ch(o.s),v:0};o.gone=1;this.cars.push(c);this.launch(c,-1,5,1);P.vy=13;P.jumps=1;this.addCombo();this.stat.stomp++;if(!this.demo){Prog.add('stomp');this.gain(.12);}P.nitro=Math.min(1,P.nitro+.15);this.score+=150*this.mult;this.color=Math.min(1,this.color+.05);if(!this.demo)this.say('踩! +'+Math.round(150*this.mult),'near');Snd.fx('stomp');continue;}
       if(o.k==='parked'&&Math.abs(o.s-P.s)<(KIND[this.my.k].l+KIND[o.ck].l)/2-.2&&P.y<o.h-.15){const c={k:o.ck,s:o.s,x:0,m:o.m,id:o.id,y:0,yaw:0,c:this.W.ch(o.s),v:0};o.gone=1;this.cars.push(c);this.launch(c,-1,P.v);if(P.inv<=0){P.v*=.62;this.hurt(15,true);}continue;}if(o.k==='parked')continue;
+      if(o.k==='hole'){if(!o.hit&&P.y<.25&&P.inv<=0&&!P.dead&&this.smash<=0&&Math.abs(o.s-P.s)<2.2&&Math.abs(o.x-P.x)<1.25){o.hit=1;P.v*=.86;P.vy=3.6;P.y=.02;P.sqv=-6;this.hurt(7);this.puff(P.s,o.x,.2,8,{m:M.GREY,k:'cube',r:.12,l:.6,sp:4,up:5,f:P.v*.5});}continue;}
       const cone=o.k==='cone',L=this.mode==='side'?(o.k==='crate'?.7:o.k==='parked'?2:1.3):.3,ds=o.s-P.s,wa=(o.w+1.66*scale)/2,b=o.b||0;
       if(Math.abs(ds)<(this.mode==='side'?KIND[this.my.k].l/2-.15:2.2)*scale+L&&Math.abs(o.x-P.x)<wa&&P.y<b+o.h-(this.mode==='side'?.12:.28)&&P.y+1.3>b){const sf=P.inv>0||this.smash>0;const od=this.mode==='side'?-1:(Math.sign(o.x-P.x)||1);
         const kick=q=>{q.fly=1;q.fs=P.v*1.05+rand(4,12);q.fx=od*rand(13,20);q.fy=rand(8,13);q.fr=rand(-9,9);};kick(o);if(cone||sf){Snd.fx('bump');this.shake=Math.max(this.shake,.2);}else{for(const q of this.obs)if(!q.fly&&q.k===o.k&&Math.abs(q.s-o.s)<3)kick(q);
@@ -1642,17 +1870,17 @@ class Game{
   gate(dt){const P=this.P,c=this.W.ch(P.s);
     if(c>this.chapter){if(!this.demo){Prog.stamp(this.sid,'done');if(this.stat.crash===this.crash0)Prog.add('clean');this.crash0=this.stat.crash;Prog.save();}this.chapter=c;const i=this.sid;this.lap=Math.floor(c/NCH);this.gatePos=this.W.at(this.W.gates[c],0,0);this.themeA=this.themeB;this.themeB=i;this.wave=0;this.color*=.42;if(this.mp&&c>=this.mp.len&&this.phase==='run'){this.phase='over';this.overT=0;this.shown=false;Snd.fx('win');{const f={t:'fin',time:this.raceT,score:Math.round(this.score)};if(Net.ws)Net.send(f);else Net.recv({...f,from:Net.id});}return;}this.full=false;Snd.fx('gate');this.shake=Math.max(this.shake,.3);
       
-      if(!this.demo&&this.phase==='run'){if(c%NCH===0&&!this.mp){this.finish();return;}const S=this.S(CH[i].mode);this.clock=Math.min(60*this.D.time,this.clock+(CH[i].len/(S.v*.9)+1)*this.D.time);P.hp=Math.min(100,P.hp+[22,14,8][this.dif]);this.score+=500;UI.card(i);}}
+      if(!this.demo&&this.phase==='run'){if(c%NCH===0&&!this.mp){this.finish();return;}const S=this.S(CH[i].mode);{const T=this.dv('time');this.clock=Math.min(60*T,this.clock+(CH[i].len/(S.v*.9)+1)*T);}P.hp=Math.min(100,P.hp+[22,14,8][this.dif]);this.score+=500;UI.card(i);}}
     if(this.wave>=0){this.wave+=dt/2.3;if(this.wave>=1){this.wave=-1;this.themeA=this.themeB;}}}
   party(n){for(let j=0;j<n;j++)for(const x of[-6,6])for(let i=0;i<9;i++)this.puff(this.P.s+10+j*9,x,.6,1,{m:pick([M.DROP1,M.DROP2,M.DROP3,M.YELLOW]),k:i%3?'cube':'blob',r:i%3?.2:.3,l:1.5,sp:5,up:15,f:this.P.v*.8,g:.8});}
   finish(){this.party(5);UI.big('完成!');this.lapTime=this.elapsed-this.lapT0;this.lapT0=this.elapsed;Prog.add('fin');Prog.max('lapRun',this.lap);if(this.dif===2)Prog.add('finHard');Prog.save();this.phase='over';this.why='画完了';this.shown=false;this.overT=0;this.score+=Math.round(this.clock)*40+Math.round(this.P.hp)*20;Snd.fx('win');}
-  continueLap(){const D=this.D;this.D={...D,time:D.time*.93,dmg:D.dmg*1.12,two:Math.min(.9,D.two+.12)};this.seg=[];   // 每多跑一圈就更难一点
-    this.gotN=Prog.done.size;this.wave=-1;this.themeA=this.themeB;this.phase='run';this.shown=false;this.clock=48*this.D.time;this.P.hp=100;this.P.v=30;UI.card(this.sid);}
+  continueLap(){this.seg=[];
+    this.gotN=Prog.done.size;this.wave=-1;this.themeA=this.themeB;this.phase='run';this.shown=false;this.clock=48*this.dv('time');this.P.hp=100;this.P.v=30;UI.card(this.sid);}
   vs(){return 1+.32*this.camT.top;}
   /* ---- 相机: 三种视角用同一组参数描述, 所以切 2D 是一镜到底的 ---- */
   camera(dt){const P=this.P,T=this.camT,m=this.mode;const total=(k)=>{T[k]=damp(T[k],m===k?1:0,2.5,dt);if(Math.abs(T[k]-(m===k?1:0))<.0015)T[k]=m===k?1:0;};['chase','top','side'].forEach(total);
     const asp=this.R.W/this.R.H||1.6,sp=sat(P.v/90),port=asp<1?1.25:1,fov=(56+18*sp*sp+(P.boost?5:0))*PI/180*port;
-    const here=this.W.at(P.s,0),ah=this.W.at(P.s+16,0),hy=here.h+(ah.h-here.h)*.55;if(this.camYaw===null){this.camYaw=hy;this.camP=here.g;}
+    const fx=m==='chase'?P.x:0,here=this.W.at(P.s,fx),ah=this.W.at(P.s+16,fx),hy=here.h+(ah.h-here.h)*.55;if(this.camYaw===null){this.camYaw=hy;this.camP=here.g;}
     this.camYaw=damp(this.camYaw,hy,9,dt);this.camP=damp(this.camP,here.g,6,dt);this.camX=damp(this.camX,P.x,8,dt);this.camY=damp(this.camY,P.y,5,dt);
     if(this.show)this.orbit=2.5+this.time*.45;else if(this.demo)this.orbit=Math.sin(this.time*.16)*.5;else this.orbit=this.phase==='count'?smooth(.2,3,this.cd)*2.3:P.dead||(this.phase==='over'&&!this.mp)?this.orbit+dt*.5:damp(this.orbit,0,4,dt);
     const q=[{w:T.chase,yaw:this.orbit,p:-.185+this.camP*.85,f:fov,h:2*(6.5+(KIND[this.my.k].l-4.55)*.7+(KIND[this.my.k].h-1.45)*1.3-.5*sp+(P.boost?-.25:0))*Math.tan(fov/2),u:1.22+(KIND[this.my.k].h-1.45)*.62,fw:0,x:this.show?P.x:this.camX*.94+P.vx*.02},
@@ -1664,7 +1892,7 @@ class Game{
     const r=[Math.cos(yaw),0,Math.sin(yaw)],L=[Math.sin(yaw)*Math.cos(pt),Math.sin(pt),-Math.cos(yaw)*Math.cos(pt)],up=cross(r,L);
     const eye=[tgt[0]-L[0]*dist,tgt[1]-L[1]*dist,tgt[2]-L[2]*dist];return{eye,L,r,up,f,dist,asp};}
   flipA(){const f=this.P.flip;return f>0?smooth(0,1,f)*TAU*this.P.fdir:0;}
-  vehicle(k,s,x,y,yaw,roll,pitch,mat,id,brake,spin,sc,sy=1,mt=0){const K=KIND[k],p=this.W.at(s,x,0),h=p.h+yaw,c=Math.cos(h),q=Math.sin(h),pt=p.g+pitch,cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(roll),sr=Math.sin(roll),piv=y>.6?K.h*.45*sc:0;
+  vehicle(k,s,x,y,yaw,roll,pitch,mat,id,brake,spin,sc,sy=1,mt=0){if(id>20&&mat>=PSLOT&&Math.abs(s-this.P.s)>(this.R.tier>0?70:16))k=FAR[k]||k;const K=KIND[k],p=this.W.at(s,x,0),h=p.h+yaw,c=Math.cos(h),q=Math.sin(h),pt=p.g+pitch,cp=Math.cos(pt),sp=Math.sin(pt),cr=Math.cos(roll),sr=Math.sin(roll),piv=y>.6?K.h*.45*sc:0;
     const tf=(a,b,d)=>{const y1=b*cp+d*sp,z1=d*cp-b*sp;return[a*cr-y1*sr,y1*cr+a*sr,z1];},o=piv?tf(0,-piv,0):[0,0,0],Y=p.y+y+piv,W=(l)=>[p.x+(l[0]+o[0])*c+(l[2]+o[2])*q,Y+l[1]+o[1],p.z+(l[0]+o[0])*q-(l[2]+o[2])*c],B=W([0,0,0]);
     this.R.add(k,B[0],B[1],B[2],h,sc,sc*sy,sc,pt,roll,mat,id,(brake?2:4)+(mt?0:mat>=PSLOT?.25:0));if(y<.6)this.R.add('under',p.x,p.y+.035,p.z,h,K.w*.47*sc,1,K.l*.475*sc,p.g,0,0,1,4);
     for(const a of K.ax)for(const d of K.tx?[-1,1]:[0]){const w=W(tf(d*K.tx*sc,K.r*sc,a*sc));this.R.add(K.wheel||'wheel',w[0],w[1],w[2],h+(a>0&&id===7?this.P.steer*.3:0),K.tx?sc:sc*.5,K.r*sc,K.r*sc,pt-spin,roll,mat>=PSLOT?mat:0,id+a+d*3,4);}
@@ -1683,16 +1911,18 @@ class Game{
   render(dt){const R=this.R,P=this.P,W=this.W;if(!R.resize())return;const C=this.camera(dt),O0=W.at(P.s,P.x,0),O=[O0.x,O0.y,O0.z],sc=this.vs();
     R.begin();if(this.warm){this.warm=0;const p=W.at(P.s+30,0);for(const k in R.inst)R.add(k,p.x,p.y-60,p.z,0,.01,.01,.01,0,0,M.RED,1,4);R.shadowMark();}const chase=this.camT.chase>.5,far=chase?(R.tier>0?760:R.tier<0?480:600):340,bk=this.camT.chase>.98?(this.demo||Math.abs(this.orbit)>.3?150:70):200,nearS=Math.ceil((P.s+(chase?125:150))/CHUNK)*CHUNK,chunks=W.emit(P.s,nearS-P.s,bk,!chase);
     // 车
-    R.paint(0,this.skin);const E=this.my.f,rl=P.roll+this.flipA(),at=this.vehicle(this.my.k,P.s,P.x,P.y,P.yaw+P.spin,rl,P.pitch,PSLOT,7,this.key.ArrowDown||this.key.KeyS||this.phase==='over',P.wheel,sc,1+P.sq,+this.skin[4]);
-    const back=P.boost||this.rocket>0?1:P.pop>0&&E.pop?.55:0;this.jets(at,E,back,P.jet||0,rl,sc,PSLOT,P.wing);
+    R.paint(0,this.skin);const E=this.my.f,rl=P.roll+this.flipA(),at=!this.spec&&this.vehicle(this.my.k,P.s,P.x,P.y,P.yaw+P.spin,rl,P.pitch,PSLOT,7,this.key.ArrowDown||this.key.KeyS||this.phase==='over',P.wheel,sc,1+P.sq,+this.skin[4]);
+    const back=P.boost||this.rocket>0?1:P.pop>0&&E.pop?.55:0;if(at)this.jets(at,E,back,P.jet||0,rl,sc,PSLOT,P.wing);
     if(this.smash>0)for(let i=0;i<4;i++){const p=W.at(P.s,P.x,P.y+.2+i*.45);R.add('halo',p.x,p.y,p.z,p.h+this.time*5,1.9,2,3.1,0,0,0,3,4);}
-    if(this.shield>0&&(this.shield>2||Math.sin(this.time*20)>0))for(let i=0;i<3;i++){const p=W.at(P.s,P.x,P.y+.35+i*.55);R.add('halo',p.x,p.y,p.z,p.h+this.time*(i%2?-3:3),1.75-i*.22,1,2.95-i*.4,.12*Math.sin(this.time*3+i),.1*Math.cos(this.time*3+i),0,3,4);}
+    if(!this.spec&&this.shield>0&&(this.shield>2||Math.sin(this.time*20)>0))for(let i=0;i<3;i++){const p=W.at(P.s,P.x,P.y+.35+i*.55);R.add('halo',p.x,p.y,p.z,p.h+this.time*(i%2?-3:3),1.75-i*.22,1,2.95-i*.4,.12*Math.sin(this.time*3+i),.1*Math.cos(this.time*3+i),0,3,4);}
     if(this.mp)Net.draw(this,sc);
-    for(const c of this.cars){if(c.s-P.s>(chase?640:300))continue;const br=c.blink&&Math.sin(this.time*18)>0;this.vehicle(c.k,c.s,c.x,c.y,c.yaw,c.rl||0,c.pt||0,c.m,c.id,br||c.hit,c.s/.325,sc);}
+    // 高架上来回跑的捷运列车
+    {const c=W.ch(P.s+200);if(W.sid(c)===6){const g=W.gates[c],n=CH[6].len;for(let k=0;k<4;k++){const s=g+20+((this.time*21+k*18.2)%(n-90));if(Math.abs(s-P.s)<520){const p=W.at(s,36);R.add('train',p.x,p.y+8.7,p.z,p.h,1,1,1,p.g,0,0,k,0);}}}}
+    for(const c of this.cars){if(c.s-P.s>(chase?640:300))continue;const br=c.blink&&Math.sin(this.time*16)>0;if(br&&!c.hit){const K=KIND[c.k],p=W.at(c.s-K.l/2*sc,c.x);for(const d of[-1,1])R.add('cube',p.x+Math.cos(p.h)*d*K.w*.46*sc,p.y+.85*sc,p.z+Math.sin(p.h)*d*K.w*.46*sc,p.h,.24*sc,.2*sc,.2*sc,0,0,M.AMB,2,4);}this.vehicle(c.k,c.s,c.x,c.y,c.yaw,c.rl||0,c.pt||0,c.m,c.id,br||c.hit,c.s/.325,sc);}
     for(const o of this.items){if(o.gone||this.show)continue;const p=W.at(o.s,o.x,o.y);if(o.k==='drop'){const z=(1+1.1*this.camT.top+.3*this.camT.side)*1.05,b=Math.sin(this.time*4+o.s*.35)*.1;R.add('drop',p.x,p.y+b,p.z,this.time*2.4+o.id,z,z,z,0,0,o.m,o.id,4);}else if(o.k==='heal'||o.k==='box'){const z=1.1+.6*this.camT.top,b=Math.sin(this.time*3+o.s)*.14;R.add(o.k,p.x,p.y+b,p.z,this.time*1.7+o.id,z,z,z,0,0,[M.DROP3,M.DROP2,M.DROP1][o.id%3|0],o.id,4);}else R.add('pad',p.x,p.y+.02,p.z,p.h,sc,1,sc,p.g,0,0,1,4);}
-    for(const o of this.obs){if(o.gone)continue;if(o.k==='parked'){this.vehicle(o.ck,o.s,o.x,0,0,0,0,o.m,o.id,0,0,sc);continue;}const p=W.at(o.s,o.x,(o.b||0)+(o.y||0));R.add(o.k,p.x,p.y,p.z,p.h+(o.yaw||0)+(o.r||0)*.4,1,1,1,o.r||0,0,0,hash(o.s+(o.b||0))*50,4);}
+    for(const o of this.obs){if(o.gone)continue;if(o.k==='hole'){const p=W.at(o.s,o.x);R.add('hole',p.x,p.y+.03,p.z,p.h,1,1,1,p.g,0,0,hash(o.s)*50,4);continue;}if(o.k==='parked'){this.vehicle(o.ck,o.s,o.x,0,0,0,0,o.m,o.id,0,0,sc);continue;}const p=W.at(o.s,o.x,(o.b||0)+(o.y||0));R.add(o.k,p.x,p.y,p.z,p.h+(o.yaw||0)+(o.r||0)*.4,1,1,1,o.r||0,0,0,hash(o.s+(o.b||0))*50,4);}
     for(const q of this.parts){if(q.k==='blob'&&chase&&(q.x-C.eye[0])**2+(q.y-C.eye[1])**2+(q.z-C.eye[2])**2<30)continue;const k=1-q.t/q.l,r=q.r*(q.gr?(.5+q.gr*q.t/q.l)*Math.min(1,k*2.4):k);R.add(q.k,q.x,q.y,q.z,q.a+q.t*6,r,r,r,q.k==='cube'?q.t*9:0,0,q.m,q.id,4);}
-    R.shadowMark();{const old=P.s;for(const c of W.chunks.values())if(c.s>=nearS&&c.s<=old+far){chunks.push(c);for(const k in c.props)if(chase||k!=='blob')R.addMany(k,c.props[k]);}}
+    R.shadowMark();{const old=P.s;for(const c of W.chunks.values())if(c.s>=nearS&&c.s<=old+far){chunks.push(c);for(const k in c.props)if(chase||k!=='blob')R.addMany(MESH[k+'_']?k+'_':k,c.props[k]);}}
     this.ambient(chase,C);
     // 鸟
     if(chase)for(let i=0;i<5;i++){const a=this.time*.25+i*.5,p=W.at(P.s+120+i*9,Math.sin(a)*46+i*7-20,30+i*2.4+Math.sin(a*2)*3);R.add('bird',p.x,p.y,p.z,a*2,1.3,1.3*Math.sin(this.time*7+i*2),1.3,0,0,0,i,4);}
@@ -1728,14 +1958,14 @@ class Mqtt{
   constructor(url,sub,onmsg,onup){this.url=url;this.sub=sub;this.onmsg=onmsg;this.onup=onup;this.n=0;this.open();}
   str(t){const b=new TextEncoder().encode(t);return[b.length>>8,b.length&255,...b];}
   pack(h,body){const l=[];let n=body.length;do{let d=n%128;n=n>>7;l.push(n?d|128:d);}while(n);const o=new Uint8Array(1+l.length+body.length);o[0]=h;o.set(l,1);o.set(body,1+l.length);if(this.w.readyState===1)this.w.send(o);}
-  open(){if(this.off)return;const w=this.w=new WebSocket(this.url,'mqtt');w.binaryType='arraybuffer';let buf=new Uint8Array(0);
+  open(){if(this.off)return;const w=this.w=new WebSocket(this.url,'mqtt');w.binaryType='arraybuffer';let buf=new Uint8Array(0);const slow=setTimeout(()=>{if(!this.up)w.close();},12000);   // 公共服务偶尔卡住: 12 秒没连好就重来 (慢的时候握手要 9 秒, 不能更短)
     w.onopen=()=>this.pack(0x10,[...this.str('MQTT'),4,2,0,30,...this.str('l'+newCode()+newCode())]);
     w.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;if(buf.length>65536){w.close();return;}
       for(;;){let i=1,n=0,m=1,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128;}while(d&128&&i<5);if(buf.length<i+n)return;const h=buf[0]>>4,qos=buf[0]>>1&3,p=buf.slice(i,i+n);buf=buf.slice(i+n);
         if(h===2){if(p[1]){w.close();return;}this.pack(0x82,[0,1,...this.str(this.sub),0]);this.iv=setInterval(()=>this.pack(0xc0,[]),20000);}
         else if(h===9){this.n=0;this.up=true;this.onup();}
         else if(h===3){const t=p[0]<<8|p[1];this.onmsg(p.slice(2+t+(qos?2:0)));}}};
-    w.onclose=()=>{clearInterval(this.iv);this.up=false;if(!this.off)this.rt=setTimeout(()=>this.open(),Math.min(30000,1500*2**this.n++));};}
+    w.onclose=()=>{clearTimeout(slow);clearInterval(this.iv);this.up=false;if(!this.off)this.rt=setTimeout(()=>this.open(),Math.min(30000,1500*2**this.n++));};}
   pub(t,data){if(this.up)this.pack(0x30,[...this.str(t),...data]);}
   close(){this.off=true;clearTimeout(this.rt);clearInterval(this.iv);this.w.close();}
 }
@@ -1768,6 +1998,7 @@ class Relay{
     else if(t==='hit')this.cast({t:'hit',id:String(m.id).slice(0,24)},p);
     else if(t==='ink')this.cast({t:'ink',from:p.id},p);
     else if(t==='fin'){this.cast({t:'fin',from:p.id,time:n(m.time,0,1e5),score:n(m.score,0,1e9)|0});this.leaveRace(p.id);}
+    else if(t==='out'){this.cast({t:'out',from:p.id,s:n(m.s,-10,1e6),score:n(m.score,0,1e9)|0});this.leaveRace(p.id);}
     else if(t==='quit')this.leaveRace(p.id);
     else if((t==='opt'||t==='go')&&p.id===Math.min(...this.ps.keys())){
       if(t==='opt'){this.o={map:n(m.map,0,7)|0,len:n(m.len,1,8)|0,diff:n(m.diff,0,2)|0};this.roster();}
@@ -1799,7 +2030,7 @@ class Link{
 class Room{
   constructor(code){this.isHost=!code;this.code=code||newCode();this.readyState=0;this.links=new Map();this.me=newCode()+newCode();
     this.sg=new Signal(this.code,this.isHost?'host':this.me,m=>this.heard(m),()=>this.found());
-    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'房主没有回应。请房主切回游戏页面再试，或检查房间码':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?12000:60000);
+    this.to=setTimeout(()=>{if(!this.readyState)this.end(!this.online?'连不上联机服务，检查网络后再试':!this.answered?'房主没有回应。请房主切回游戏页面再试，或检查房间码':'连不上房主，两边的网络不允许直连，换个 WiFi 再试');},this.isHost?30000:60000);
     if(!this.isHost)this.sl=setTimeout(()=>{if(!this.readyState&&this.online&&!this.answered)this.onslow();},6000);}
   found(){this.online=true;if(this.isHost){if(!this.relay)this.begin();}else this.dial();}
   begin(){const r=this.relay=new Relay(),self={send:m=>queueMicrotask(()=>this.readyState===1&&this.onmessage(m))};this.readyState=1;this.toHost=m=>r.handle(self,m);this.onopen();}
@@ -1821,7 +2052,7 @@ class Room{
    同一个 WiFi: 主机电脑运行 linea_server.py (http 网址), 走 WebSocket。
    其他情况 (公开网站, 或直接打开文件): 用房间码, 走 74_online.js 的 Room。
    赛道/道具由同一颗种子生成, 车流由同一个比赛时钟推算, 网络上只传各自的位置。 */
-const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.search),id:0,list:[],peers:new Map(),fin:[],racing:false,opt:{map:0,len:3,diff:1},tags:new Map(),
+const Net={ws:null,outs:new Map(),wins:new Map(),lan:location.protocol==='http:'&&!/[?&]online/.test(location.search),id:0,list:[],peers:new Map(),fin:[],racing:false,opt:{map:0,len:3,diff:1},tags:new Map(),
   connect(name,paint,car,code){if(this.ws){const o=this.ws;this.ws=null;o.close();}
     if(!this.lan){const r=this.ws=new Room(code);r.onopen=()=>this.send({t:'hi',name,paint,car});r.onmessage=m=>{if(this.ws===r)this.recv(m);};r.onclose=why=>this.lost(r,why);r.onslow=()=>this.ws===r&&this.ui('房主还没回应，请房主切回游戏页面…');this.ui();return;}
     const w=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
@@ -1834,17 +2065,29 @@ const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.
   recv(m){const G=this.G;
     if(m.t==='full'){const w=this.ws;this.lost(w,'房间满了，最多 8 人');w.close();return;}
     if(m.t==='you'){this.id=m.id;return;}
-    if(m.t==='list'){this.list=m.p;this.busy=m.busy;this.addr=m.addr||this.addr;for(const k of[...this.peers.keys()])if(!m.p.some(q=>q.id===k)){this.peers.delete(k);this.dropTag(k);}this.ui();if(this.racing)this.rank();return;}
+    if(m.t==='list'){this.list=m.p;m.p.forEach((q,i)=>setTimeout(()=>{for(const k of['n_','w_'])if(MESH[k+GARAGE[q.car].k.slice(2)])this.G.R.make(k+GARAGE[q.car].k.slice(2));},60+i*40));   // 趁在房间里先把大家的车造好
+     this.busy=m.busy;this.addr=m.addr||this.addr;for(const k of[...this.peers.keys()])if(!m.p.some(q=>q.id===k)){this.peers.delete(k);this.dropTag(k);}this.ui();if(this.racing){this.rank();this.check();}return;}
     if(m.t==='opt'){this.opt={map:m.map,len:m.len,diff:m.diff};this.ui();return;}
-    if(m.t==='go'){this.fin=[];this.peers.clear();this.clearTags();this.racing=true;this.begin(m);return;}
+    if(m.t==='go'){this.fin=[];this.outs.clear();this.over=false;this.peers.clear();this.clearTags();this.racing=true;this.begin(m);return;}
     if(!G.mp)return;
     if(m.t==='s'){let p=this.peers.get(m.id);if(!p){p={s:m.s,x:m.x,y:0,yaw:0,roll:0,pitch:0,w:0};this.peers.set(m.id,p);}Object.assign(p,{rs:m.s,rx:m.x,ry:m.y,rw:m.a,rr:m.r,v:m.v,b:m.b,sh:m.h,at:performance.now()});return;}
     if(m.t==='hit')G.remoteHit(m.id);
     if(m.t==='ink'&&G.phase==='run')G.inked(this.name(m.from));
-    if(m.t==='fin'){this.fin.push({id:m.from,time:m.time,score:m.score});this.fin.sort((a,b)=>a.time-b.time);if(m.from!==this.id&&G.phase==='run')G.say(this.name(m.from)+' 到终点了','full');if(G.shown)this.showRank();}},
-  name(id){const p=this.list.find(q=>q.id===id);return p?p.name:'朋友';},
+    if(m.t==='fin'){this.fin.push({id:m.from,time:m.time,score:m.score});this.fin.sort((a,b)=>a.time-b.time);if(m.from!==this.id&&G.phase!=='over')G.say(this.name(m.from)+' 到终点了','full');this.check();}
+    if(m.t==='out'){this.outs.set(m.from,{s:m.s,score:m.score});if(m.from!==this.id&&G.phase!=='over')G.say(this.name(m.from)+' 的车报废了','full');this.check();}},
+  // 还在跑的朋友; 自己不算
+  alive(){return this.list.filter(q=>q.id!==this.id&&this.peers.has(q.id)&&!this.outs.has(q.id)&&!this.fin.some(f=>f.id===q.id));},
+  // 自己跑完或报废之后: 报废的直接去观战, 没人可看就出名次
+  after(){const a=this.ws?this.alive():[];if(this.outs.has(this.id)&&a.length)this.G.watch(a[0].id);else this.showRank();},
+  next(d){const a=this.alive();if(!a.length)return;const i=a.findIndex(q=>q.id===this.G.spec);this.G.watch(a[(i+d+a.length)%a.length].id);},
+  // 有人到终点、报废或离开: 刷新名次; 正在看的人没了就换下一位, 全部结束就出名次
+  check(){const G=this.G;if(!G.mp)return;const a=this.alive(),me=!this.ws||this.outs.has(this.id)||this.fin.some(f=>f.id===this.id);
+    if(me&&!a.length&&!this.over){this.over=true;const w=this.order()[0];if(w&&this.list.length>1){this.wins.set(w.id,(this.wins.get(w.id)||0)+1);if(w.id===this.id&&this.ws){Prog.add('mpWin');Prog.save();}}}
+    if(G.spec&&G.phase==='watch'&&!a.some(q=>q.id===G.spec)){clearTimeout(this.wt);const mp=G.mp;this.wt=setTimeout(()=>{if(G.mp!==mp||G.phase!=='watch')return;this.alive().length?this.next(1):this.showRank();},1800);}
+    if(G.shown)this.showRank();},
+  name(id){const p=this.list.find(q=>q.id===id);return nm(p?p.name:'朋友');},
   me(){return this.list.find(q=>q.id===this.id);},
-  tick(dt,now){const G=this.G;if(!G.mp)return;const P=G.P;if(now-(this.lastS||0)>60){this.lastS=now;this.send({t:'s',s:+P.s.toFixed(2),x:+P.x.toFixed(2),y:+P.y.toFixed(2),v:+P.v.toFixed(1),a:+(P.yaw+P.spin).toFixed(2),r:+(P.roll+G.flipA()).toFixed(2),b:P.boost,h:+(G.shield>0)});}
+  tick(dt,now){const G=this.G;if(!G.mp)return;const P=G.P;if(!G.spec&&now-(this.lastS||0)>60){this.lastS=now;this.send({t:'s',s:+P.s.toFixed(2),x:+P.x.toFixed(2),y:+P.y.toFixed(2),v:+P.v.toFixed(1),a:+(P.yaw+P.spin).toFixed(2),r:+(P.roll+G.flipA()).toFixed(2),b:P.boost,h:+(G.shield>0)});}
     const sc=G.vs();for(const p of this.peers.values()){const age=Math.min(.4,(now-p.at)/1000),tx=p.rs+p.v*age;p.s+=p.v*dt;p.s=Math.abs(tx-p.s)>25?tx:damp(p.s,tx,7,dt);p.x=damp(p.x,p.rx,11,dt);p.y=damp(p.y,p.ry,16,dt);p.yaw=damp(p.yaw,p.rw,10,dt);{const d=((p.rr-p.roll+PI)%TAU+TAU)%TAU-PI;p.roll=damp(p.roll,p.roll+d,14,dt);}p.w+=p.v*dt/.325;
       // 玩家互相挤: 只推自己, 对方的电脑推对方
       const ds=p.s-P.s,dx=P.x-p.x,wa=1.78*sc;if(G.mode!=='side'&&G.phase==='run'&&Math.abs(ds)<4.3*sc&&Math.abs(dx)<wa&&Math.abs(p.y-P.y)<1.2&&!P.dead){const d=Math.sign(dx)||(this.id>0&&this.id%2?1:-1);P.x+=d*(wa-Math.abs(dx))*Math.min(1,dt*14);if(!(p.cd>now)){p.cd=now+500;G.shake=Math.max(G.shake,.35);Snd.fx('bump');G.puff(P.s,P.x-d*.9,.6,6,{m:M.SPARK,k:'cube',r:.09,l:.4,sp:3,up:3,f:P.v*.6});}}}
@@ -1853,16 +2096,23 @@ const Net={ws:null,lan:location.protocol==='http:'&&!/[?&]online/.test(location.
       const w=G.W.at(p.s,x,p.y);if(p.sh)G.R.add('halo',w.x,w.y+.8,w.z,w.h,1.7,1,2.8,0,0,0,3,4);
       p.wp=[w.x,w.y+2.3*sc,w.z];}},
   // 名牌: 世界坐标投影到屏幕
-  labels(vp,O){for(const q of this.list){if(q.id===this.id)continue;const p=this.peers.get(q.id);let e=this.tags.get(q.id);if(!p||!p.wp){if(e)e.hidden=true;continue;}if(!e){e=document.createElement('b');e.className='tag o';$('tags').append(e);this.tags.set(q.id,e);}
-      const x=p.wp[0]-O[0],y=p.wp[1]-O[1],z=p.wp[2]-O[2],W=vp[3]*x+vp[7]*y+vp[11]*z+vp[15],d=p.s-this.G.P.s,X=(vp[0]*x+vp[4]*y+vp[8]*z+vp[12])/W,Y=(vp[1]*x+vp[5]*y+vp[9]*z+vp[13])/W;const vis=W>0&&Math.abs(X)<1.05&&Math.abs(Y)<1.05&&Math.abs(d)<600;e.hidden=!vis;if(vis){e.textContent=q.name+(d>25?' '+Math.round(d)+'m':'');e.style.transform=`translate(-50%,-100%) translate(${((X*.5+.5)*innerWidth).toFixed(1)}px,${((.5-Y*.5)*innerHeight).toFixed(1)}px)`;}}},
+  labels(vp,O){for(const q of this.list){if(q.id===this.id)continue;const p=this.peers.get(q.id);let e=this.tags.get(q.id);if(!p||!p.wp){if(e)e.hidden=true;continue;}if(!e){e=document.createElement('b');e.className='tag o';e.translate=false;$('tags').append(e);this.tags.set(q.id,e);}
+      const x=p.wp[0]-O[0],y=p.wp[1]-O[1],z=p.wp[2]-O[2],W=vp[3]*x+vp[7]*y+vp[11]*z+vp[15],d=p.s-this.G.P.s,X=(vp[0]*x+vp[4]*y+vp[8]*z+vp[12])/W,Y=(vp[1]*x+vp[5]*y+vp[9]*z+vp[13])/W;const vis=W>0&&Math.abs(X)<1.05&&Math.abs(Y)<1.05&&Math.abs(d)<600;e.hidden=!vis;if(vis){e.textContent=nm(q.name)+(d>25?' '+Math.round(d)+'m':'');e.style.transform=`translate(-50%,-100%) translate(${((X*.5+.5)*innerWidth).toFixed(1)}px,${((.5-Y*.5)*innerHeight).toFixed(1)}px)`;}}},
   dropTag(k){const e=this.tags.get(k);if(e){e.remove();this.tags.delete(k);}},clearTags(){for(const k of[...this.tags.keys()])this.dropTag(k);},
-  order(){const G=this.G;return this.list.filter(q=>q.id===this.id||this.peers.has(q.id)||this.fin.some(f=>f.id===q.id)).map(q=>{const f=this.fin.find(f=>f.id===q.id);return{...q,f,s:q.id===this.id?G.P.s:(this.peers.get(q.id)||{s:0}).s};}).sort((a,b)=>a.f&&b.f?a.f.time-b.f.time:a.f?-1:b.f?1:b.s-a.s);},
-  rank(){const o=this.order(),r=$('rank');r.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div');e.className='o'+(q.id===this.id?' me':'');e.textContent=(i+1)+'  '+q.name;return e;}));},
-  showRank(){const o=this.order(),b=$('mpRows');b.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div'),n=document.createElement('span'),t=document.createElement('b');n.textContent=(i+1)+'  '+q.name;if(q.id===this.id)n.style.color='var(--red)';t.textContent=q.f?q.f.time.toFixed(2)+' 秒　'+NF.format(q.f.score):'还在跑';e.append(n,t);return e;}));
-    const i=o.findIndex(q=>q.id===this.id);if(this.G.mp&&!this.G.mp.cnt){this.G.mp.cnt=1;Prog.add('mp');if(this.ws&&i===0&&o.length>1)Prog.add('mpWin');Prog.save();}$('mpWhy').textContent=!this.ws?'跑完了，房间已断开':i===0?'第一名':'第 '+(i+1)+' 名';UI.show('mpres');Snd.mute();},
+  order(){const G=this.G;return this.list.filter(q=>q.id===this.id||this.peers.has(q.id)||this.fin.some(f=>f.id===q.id)||this.outs.has(q.id)).map(q=>{const f=this.fin.find(f=>f.id===q.id),x=this.outs.get(q.id);return{...q,f,x,s:x?x.s:q.id===this.id?G.P.s:(this.peers.get(q.id)||{s:0}).s};}).sort((a,b)=>a.f&&b.f?a.f.time-b.f.time:a.f?-1:b.f?1:b.s-a.s);},
+  rank(){const o=this.order(),r=$('rank');r.replaceChildren(...o.map((q,i)=>{const e=document.createElement('div');e.className='o'+(q.id===this.id?' me':'')+(q.x?' x':'');e.translate=false;e.textContent=(i+1)+'  '+nm(q.name);return e;}));},
+  // 名次页: 前三名站上领奖台, 其余排在下面
+  showRank(){const G=this.G,o=this.order(),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;},
+      info=q=>q.f?q.f.time.toFixed(2)+' 秒':(q.x?'报废　':'还在跑　')+(Math.max(0,q.s-START)/1000).toFixed(2)+' km',pts=q=>q.f||q.x?NF.format((q.f||q.x).score)+' 分':'',
+      who=q=>{const e=mk('b','nm'+(q.id===this.id?' me':''),nm(q.name));e.translate=false;return e;},car=q=>{const e=mk('span','cr',(GARAGE[q.car]||GARAGE[0]).name),i=mk('i');i.style.background=paintC(paintOf(q.paint),0);e.prepend(i);return e;},
+      win=q=>{const n=this.wins.get(q.id);return n?mk('em','',`冠军 ${n} 次`):'';};
+    $('pod').replaceChildren(...[1,0,2].filter(i=>o[i]).map(i=>{const q=o[i],e=mk('div','p'+(i+1));e.append(who(q),car(q),mk('span','',info(q)),mk('span','',pts(q)),win(q),mk('strong','o',i+1));return e;}));
+    $('mpRows').replaceChildren(...o.slice(3).map((q,i)=>{const e=mk('div'),l=mk('span'),r=mk('span');l.append(mk('b','n',i+4),who(q));r.append(mk('b','',info(q)),' ',mk('small','',pts(q)));e.append(l,r);return e;}));
+    const i=o.findIndex(q=>q.id===this.id),a=this.ws?this.alive():[];if(G.mp&&!G.mp.cnt){G.mp.cnt=1;Prog.add('mp');Prog.save();}
+    $('mpWhy').textContent=!this.ws?'跑完了，房间已断开':a.length?`暂时第 ${i+1} 名`:i===0?'第一名':`第 ${i+1} 名`;$('mpWatch').hidden=!a.length;$('mpNote').hidden=!a.length;G.shown=true;UI.watch(0);UI.show('mpres');Snd.mute();},
   ui(msg){if(!$('lobby'))return;const L=this.list,h=this.host(),j=!!this.ws;const wait=j&&!L.length;$('lbJoin').hidden=j;$('lbRoom').hidden=!j||wait;$('lbCodeL').hidden=this.lan;$('lbNew').hidden=this.lan;$('lbIn').textContent=this.lan?'进房间':'加入房间';$('lbShare').hidden=this.lan;$('lbHow').textContent=this.lan?'朋友打开这个网址：':'把链接发给朋友，点开就能进来：';$('lbMsg').textContent=msg||(this.busy&&!this.racing?'他们正在比赛，这局跑完就能加入':wait?'正在连接…':'');
     if(!j||wait)return;$('lbAddr').textContent=this.lan?'http://'+(this.addr||[location.host])[0]:this.link();$('lbCodeT').textContent=this.lan?'':'房间码 '+this.ws.code;
-    $('lbList').replaceChildren(...L.map((q,i)=>{const e=document.createElement('div'),d=document.createElement('i'),n=document.createElement('span');d.style.background=paintC(paintOf(q.paint),0);n.textContent=q.name+'　'+(GARAGE[q.car]||GARAGE[0]).name+(i?'':'（房主）')+(q.id===this.id?' ← 你':'');e.append(d,n);return e;}));
+    $('lbList').replaceChildren(...L.map((q,i)=>{const e=document.createElement('div'),d=document.createElement('i'),n=document.createElement('span');const r=document.createElement('span');n.translate=false;d.style.background=paintC(paintOf(q.paint),0);n.textContent=nm(q.name);r.textContent=(GARAGE[q.car]||GARAGE[0]).name+(i?'':'（房主）')+(q.id===this.id?' ← 你':'');e.append(d,n,r);return e;}));
     $('lbMap').value=this.opt.map;$('lbLen').value=this.opt.len;$('lbDif').value=this.opt.diff;$('lbDif').disabled=!h;$('lbMap').disabled=$('lbLen').disabled=!h;$('lbGo').hidden=!h;$('lbGo').disabled=!!this.busy;$('lbWait').hidden=h;}
 };
 
@@ -1887,15 +2137,18 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
   init(){this.mini=Route.make($('mini'));this.full=Route.make($('route'),1);},
   pop(t,c){const e=document.createElement('span');e.className='o '+c;e.textContent=t;$('pop').replaceChildren(e);setTimeout(()=>e.remove(),950);},
   big(t){$('big').innerHTML='';const e=document.createElement('span');e.className='o';e.textContent=t;$('big').append(e);},
-  card(i){const g=G_(),k=g?g.chapter%NCH:0;const c=$('card'),q=CH[i],p=c.querySelectorAll('p');c.querySelector('h2').textContent=q.name;p[0].textContent=q.en;p[1].textContent=(g&&!g.mp?(k===NCH-1?'最后一张！':`第 ${k+1} / ${NCH} 张　`):'')+HINT[q.mode];c.classList.remove('go');void c.offsetWidth;c.classList.add('go');},
+  card(i){const g=G_(),k=g?g.chapter%NCH:0;const c=$('card'),q=CH[i],p=c.querySelectorAll('p');c.querySelector('h2').textContent=q.name;p[0].textContent=q.en;p[1].textContent=(g&&!g.mp?(k===NCH-1?'最后一张！':`第 ${k+1} / ${NCH} 张　`):'')+HINT[q.mode]+(g?'　难度 '+(g.chapter+1):'');c.classList.remove('go');void c.offsetWidth;c.classList.add('go');},
   frame(g,cc){const r=document.documentElement.style,k=cc.key;if(this.last.th!==k){this.last.th=k;r.setProperty('--ink',cc.pencil);r.setProperty('--paper',cc.paper);}
-    if(g.demo)return;const now=performance.now();if(now-(this.at||0)<48)return;this.at=now;const P=g.P,c=g.chapter,G=g.W.gates;this.set('cn',CH[g.sid].name);const seg=c%NCH;Route.draw(this.mini,g,g.phase==='over'&&g.why==='画完了'?NCH:seg+sat((P.s-G[c])/(G[c+1]-G[c])));this.set('lapn',g.mp?`第 ${Math.min(c+1,g.mp.len)} / ${g.mp.len} 张`:`第 ${g.phase==='over'&&g.why==='画完了'?g.lap:Math.floor(c/NCH)+1} 圈　${g.phase==='over'&&g.why==='画完了'?NCH:seg+1}/${NCH}`);
+    this.fork(g);if(g.demo)return;const now=performance.now();if(now-(this.at||0)<48)return;this.at=now;const P=g.P,c=g.chapter,G=g.W.gates;this.set('cn',CH[g.sid].name);const seg=c%NCH;Route.draw(this.mini,g,g.phase==='over'&&g.why==='画完了'?NCH:seg+sat((P.s-G[c])/(G[c+1]-G[c])));this.set('lapn',g.mp?`第 ${Math.min(c+1,g.mp.len)} / ${g.mp.len} 张`:`第 ${g.phase==='over'&&g.why==='画完了'?g.lap:Math.floor(c/NCH)+1} 圈　${g.phase==='over'&&g.why==='画完了'?NCH:seg+1}/${NCH}`);
     $('hud').classList.toggle('mp',!!g.mp);this.set('clock',g.mp?Math.max(0,g.raceT||0).toFixed(1):Math.ceil(g.clock));$('clock').classList.toggle('low',!g.mp&&g.clock<10);const pk=PACKS[g.pack],on=g.shield||g.magnet||g.rocket||g.slowmo||g.smash;this.set('skn',pk.e+(on>0?' '+Math.ceil(on)+'s':''));this.bar($('sk'),on>0?1:g.charge);if(TOUCH){this.bar($('te'),on>0?1:g.charge);$('te').classList.toggle('has',g.charge>=1);$('tj').classList.toggle('has',P.hop<=0&&P.y<=0);this.bar($('tb'),P.nitro);}$('sk').classList.toggle('has',g.charge>=1);$('hop').classList.toggle('has',P.hop<=0&&P.y<=0);this.set('score',NF.format(Math.round(g.score)));this.set('kmh',Math.round(P.v*3.6));this.set('gear',(g.gear||1)+' 挡');
     const m=$('mul');m.style.visibility=g.mult>1?'visible':'hidden';m.lastChild.textContent='×'+g.mult.toFixed(g.mult%1?2:0);m.firstChild.style.width=(g.combo?sat(g.comboT/4.2)*90:0)+'px';
     const h=$('bh');this.bar(h,P.hp/100);h.style.setProperty('--c',P.hp<35?'#e0262f':'#2f9e76');this.bar($('bn'),P.nitro);$('bn').classList.toggle('hot',P.boost>0);
     $('kr').setAttribute('width',(440*g.color).toFixed(1));this.set('btxt',g.full?'全彩 ×2':'上色');},
   show(id){for(const k of['title','pause','res','lobby','mpres','bag','ach','garage'])$(k).classList.toggle('on',k===id);const play=!id;$('hud').classList.toggle('on',play||id==='pause');$('btnP').classList.toggle('on',play);$('touch').classList.toggle('on',play);
-    if(id){const b={title:'play',pause:'resume',res:'r1',lobby:Net.ws?'lbGo':Net.lan||$('lbCode').value?'lbIn':'lbNew',mpres:'mpBack',bag:'bagX',garage:'garX',ach:'achX'}[id];$(b).focus({preventScroll:true});}else document.activeElement&&document.activeElement.blur();},
+    if(id){const b={title:'play',pause:'resume',res:'r1',lobby:Net.ws?'lbGo':Net.lan||$('lbCode').value?'lbIn':'lbNew',mpres:$('mpWatch').hidden?'mpBack':'mpWatch',bag:'bagX',garage:'garX',ach:'achX'}[id];$(b).focus({preventScroll:true});}else document.activeElement&&document.activeElement.blur();},
+  watch(id){document.body.classList.toggle('spec',!!id);$('watch').hidden=!id;if(id){$('wN').textContent=Net.name(id);UI.show(null);}},
+  // 岔路口提示: 快到时左右各写一句
+  fork(g){const f=g.phase==='run'?g.W.fork(g.P.s):null,on=f&&g.P.s>f.a-290&&g.P.s<f.a+25,e=$('fork');if(e.hidden!==!on)e.hidden=!on;if(on&&this.fk!==f){this.fk=f;[...e.children].forEach((q,i)=>{const h=(i?1:-1)===f.hard,s=document.createElement('small'),b=document.createElement('span');b.textContent=h?'近路':'大路';s.textContent=h?'车多，要钻':'车少，好开';q.replaceChildren(...(i?[b,' →']:['← ',b]),s);});}},
   // 标题按钮上的进度, 地图缩略图上的印章
   prog(){$('bCar').textContent='车库：'+G_().my.name;$('bAch').textContent=`成就 ${Prog.done.size}/${ACH.length}`;$('lapT').textContent=Prog.s.fin?`已跑完 ${Prog.s.fin} 圈`:'';$('bBag').textContent='技能包：'+PACKS[Prog.pack].name;[...$('maps').children].forEach((e,i)=>{const b=Prog.book[ORDER[i]]||{};e.dataset.s=b.full?'全彩':b.done?'到过':'';});},
   garage(){const g=G_();$('garRows').replaceChildren(...GARAGE.map((c,i)=>{const b=document.createElement('button');b.className='gr';b.setAttribute('aria-pressed',g.my===c);const T=(t,x,p=b)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e;};T('b',c.name);T('span',c.tip);const w=document.createElement('div');b.append(w);[['最高速',(c.v-.86)/.24],['加速力',(c.a-.8)/.42],['操控',(c.h-.78)/.44],['耐撞',(1.5-c.d)/1]].forEach(([n,v])=>{T('i',n,w);const m=document.createElement('u');m.style.setProperty('--p',clamp(v,.1,1));w.append(m);});
@@ -1922,7 +2175,7 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
   const audio=()=>{try{Snd.init();Snd.pause(false);}catch(e){console.warn(e);}};       // 音频失败绝不挡开局
   const start=()=>{if(G.mp)return;audio();sndUI();G.reset(false);G.gotN=Prog.done.size;G.phase='count';G.cd=3.001;G.shown=false;G.paused=false;Snd.playing=true;Snd.step=0;UI.show(null);UI.big(3);Snd.fx('count');};
   const pause=p=>{if(p===G.paused||G.demo||G.shown)return;if(p)$('fpsT').textContent=`刚才约 ${Math.round(fps)} 帧/秒，画质「${['极速','流畅','清晰','华丽'][R.tier+1]}」，显卡 ${(/(NVIDIA[^(,/]*|Intel[^,/]*?Graphics|AMD[^(,/]*|Adreno[^,)]*|Mali[^,)]*|Apple[^,)]*)/i.exec(R.gpu)||[R.gpu.slice(0,40)||'未知'])[0].replace(/\(R\)|\(TM\)/g,'').trim()}`;G.paused=p;if(!G.mp)Snd.pause(p);UI.show(p?'pause':null);G.key={};G.press={};};
-  const home=()=>{if(G.mp){Net.send({t:'quit'});Net.racing=false;Net.clearTags();}G.paused=false;audio();Snd.playing=true;Snd.mute();G.phase='title';G.shown=false;G.reset(true);UI.show('title');UI.prog();};
+  const home=()=>{if(G.mp){Net.send({t:'quit'});Net.racing=false;Net.clearTags();}UI.watch(0);G.paused=false;audio();Snd.playing=true;Snd.mute();G.phase='title';G.shown=false;G.reset(true);UI.show('title');UI.prog();};
   const full=()=>{if(!TOUCH||document.fullscreenElement)return;const e=document.documentElement;e.requestFullscreen&&e.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});};
   $('play').onclick=$('again').onclick=$('r1').onclick=()=>{full();start();};$('resume').onclick=()=>pause(false);$('btnP').onclick=()=>pause(true);$('home').onclick=$('r3').onclick=home;
   $('bBag').onclick=()=>{UI.bag();UI.show('bag');};$('bAch').onclick=()=>{UI.ach();UI.show('ach');};$('bagX').onclick=$('achX').onclick=()=>UI.show('title');$('bCar').onclick=()=>{G.show=1;UI.garage();UI.show('garage');};$('garX').onclick=()=>{G.show=0;UI.show('title');};
@@ -1933,18 +2186,18 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
   ORDER.forEach((q,i)=>$('lbMap').add(new Option(CH[q].name,i)));$('lbName').value=store.get('name','');
   const enter=code=>{store.set('name',$('lbName').value);Net.connect($('lbName').value,G.skin,store.get('car',0),code);};$('lbNew').onclick=()=>enter('');$('lbIn').onclick=()=>{const c=roomCode($('lbCode').value);if(!Net.lan&&c.length!==CODELEN){Net.ui('先填 8 位房间码');$('lbCode').focus();return;}$('lbCode').value=c;enter(c);};
   $('lbCopy').onclick=async()=>{const u=Net.link();try{if(TOUCH&&navigator.share)await navigator.share({title:'LINEA',url:u});else{await navigator.clipboard.writeText(u);$('lbCopy').textContent='复制好了';setTimeout(()=>$('lbCopy').textContent='复制链接',1600);}}catch(e){if(e.name!=='AbortError'){getSelection().selectAllChildren($('lbAddr'));Net.ui('请手动复制上面的链接');}}};const opt=()=>Net.send({t:'opt',map:+$('lbMap').value,len:+$('lbLen').value,diff:+$('lbDif').value});$('lbMap').onchange=$('lbLen').onchange=$('lbDif').onchange=opt;$('lbGo').onclick=()=>Net.send({t:'go'});
-  Net.begin=m=>{audio();const me=Net.me();G.W.base=m.map;G.paused=false;G.reset(false,{seed:m.seed,len:m.len,diff:m.diff,t0:performance.now()+3000-(m.lag||0)});const i=Net.list.findIndex(q=>q.id===Net.id);G.P.x=LANES[i%4];G.camX=G.P.x;G.P.s=START-(i>>2)*8;G.phase='count';G.cd=3.001-(m.lag||0)/1000;G.shown=false;Snd.playing=true;Snd.step=0;UI.show(null);UI.big(3);Snd.fx('count');Net.rank();};
+  Net.begin=m=>{audio();const me=Net.me();G.W.base=m.map;G.paused=false;G.reset(false,{seed:m.seed,len:m.len,diff:m.diff,t0:performance.now()+3000-(m.lag||0)});const i=Net.list.findIndex(q=>q.id===Net.id);G.P.x=LANES[i%4];G.camX=G.P.x;G.P.s=START-(i>>2)*8;G.phase='count';G.cd=3.001-(m.lag||0)/1000;G.shown=false;Snd.playing=true;Snd.step=0;UI.watch(0);UI.show(null);UI.big(3);Snd.fx('count');Net.rank();};
   addEventListener('pagehide',()=>{if(Net.ws)Net.ws.close();});
-  const back=()=>{Net.racing=false;if(!Net.ws)Net.list=[];Net.clearTags();G.shown=false;G.phase='title';G.reset(true);lobby();};$('mpBack').onclick=back;const rm=roomCode((/[?&]room=[^&#]+/i.exec(location.search)||[''])[0]);if(rm&&!Net.lan)$('lbCode').value=rm;if(rm||Net.lan&&location.search.includes('mp'))lobby();
+  const back=()=>{Net.racing=false;if(!Net.ws)Net.list=[];Net.clearTags();G.shown=false;G.phase='title';UI.watch(0);G.reset(true);lobby();};$('mpWatch').onclick=()=>Net.next(1);$('wP').onclick=()=>Net.next(-1);$('wX').onclick=()=>Net.next(1);$('wR').onclick=()=>Net.showRank();$('mpBack').onclick=back;const rm=roomCode((/[?&]room=[^&#]+/i.exec(location.search)||[''])[0]);if(rm&&!Net.lan)$('lbCode').value=rm;if(rm||Net.lan&&location.search.includes('mp'))lobby();
   $('r2').onclick=()=>{UI.show(null);G.continueLap();};
   const vol=()=>{Snd.vol={music:muted?0:+$('vm').value,sfx:muted?0:+$('vs').value};Snd.setVol();if(!muted)store.set('vol',Snd.vol);sndUI();};
   const sndUI=()=>{const on=Snd.ac&&Snd.ac.state!=='closed'&&!muted&&Snd.vol.music+Snd.vol.sfx>0;$('btnS').textContent=on?'声音 开':'声音 关';$('btnS').setAttribute('aria-pressed',!!on);};
   const wake=()=>{if(!Snd.ac){audio();Snd.playing=true;sndUI();}else if(Snd.ac.state==='suspended'&&!Snd.held)Snd.ac.resume();};addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
-  $('btnS').onclick=()=>{const was=$('btnS').dataset.i;$('btnS').dataset.i=1;if(!was&&!muted){sndUI();return;}muted=!muted;if(!muted&&+$('vm').value+ +$('vs').value===0){$('vm').value=.8;$('vs').value=.9;}vol();$('btnS').blur();};$('vm').oninput=$('vs').oninput=()=>{muted=false;vol();};
+  $('btnS').onclick=()=>{const was=$('btnS').dataset.i;$('btnS').dataset.i=1;if(!was&&!muted){sndUI();return;}muted=!muted;if(!muted&&+$('vm').value+ +$('vs').value===0){$('vm').value=.5;$('vs').value=.9;}vol();$('btnS').blur();};$('vm').oninput=$('vs').oninput=()=>{muted=false;vol();};
   const GAME=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
   addEventListener('keydown',e=>{const run=!G.demo&&!G.paused&&!G.shown;if(run&&GAME.includes(e.code))e.preventDefault();if(e.repeat)return;
     if(e.code==='KeyP'||e.code==='Escape'){pause(!G.paused);return;}if(e.code==='KeyM'){muted=!muted;vol();return;}if(G.demo&&$('title').classList.contains('on')&&(e.code==='Enter'||e.code==='Space')&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){e.preventDefault();start();return;}if(e.code==='KeyR'&&(run||G.shown)&&!G.mp){start();return;}
-    if(e.target.tagName==='INPUT')return;if(run){G.key[e.code]=true;G.press[e.code]=true;}});
+    if(e.target.tagName==='INPUT')return;if(G.phase==='watch'&&!G.paused&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){Net.next(e.code==='ArrowLeft'?-1:1);return;}if(run){G.key[e.code]=true;G.press[e.code]=true;}});
   addEventListener('keyup',e=>{G.key[e.code]=false;});addEventListener('blur',()=>{G.key={};if(!G.demo&&!G.mp)pause(true);});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.demo)Snd.pause(true);else if(!G.mp)pause(true);}});
   // 触屏: 左手 ◀ ▶ (左半屏空白处也算), 右手 跳/氮气/技能
