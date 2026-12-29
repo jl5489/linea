@@ -1148,7 +1148,7 @@ class Renderer{
   // -1 极速 / 0 流畅 / 1 清晰 / 2 华丽。极速与流畅共用着色器, 切换时不用现场编译
   setTier(q){const gl=this.gl,sq=Math.max(0,q);this.tier=q;const d=x=>x.replace('//Q','#define Q '+sq);const c=this.progs[sq]||(this.progs[sq]={inst:this.mk(SRC.instV,d(SRC.geoF)),gnd:this.mk(SRC.gndV,d(SRC.geoF)),comp:this.mk(SRC.quadV,d(SRC.compF)),out:this.mk(SRC.quadV,d(SRC.outF))});Object.assign(this.P,c);
     const z=[768,1024,1536,2048][q+1];if(z!==this.shZ){this.shZ=z;if(this.sh){gl.deleteTexture(this.sh);gl.deleteFramebuffer(this.fSh);}this.sh=this.tex(gl.DEPTH_COMPONENT24,z,z,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);this.fSh=this.fbo([],this.sh);}
-    this.maxPx=[.56e6,.84e6,1.9e6,3.3e6][q+1];this.scale=[1,1,1,1.25][q+1];}
+    this.maxPx=[.5e6,.75e6,1.9e6,3.3e6][q+1];this.scale=[1,1,1,1.25][q+1];}
   tex(f,w,h,flt,data){const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);if(data)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
     for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t;}
   // 街招字库: 用系统字体画进一张贴图
