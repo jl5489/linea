@@ -114,13 +114,17 @@ input[type=range]{accent-color:var(--red);width:100%}
 #btnP{position:fixed;right:30px;top:100px;padding:9px 13px;font-size:15px;display:none}#btnP.on{display:block}
 .keys span:nth-child(4n+3){margin-left:14px}
 @media(max-width:720px){#book{grid-template-columns:repeat(4,1fr)}#btnS{top:52px;right:16px}#btnP{top:100px;right:16px}.keys{grid-template-columns:auto 1fr!important}.keys span{margin-left:0!important}#maps{grid-template-columns:repeat(4,1fr)}#maps button{font-size:15px}#chap b{font-size:28px}#mini{width:96px}#lapn{font-size:14px}#clock{font-size:42px}#sc{font-size:26px}#card h2{font-size:64px}#big{font-size:130px}#brush{display:none}#chap{left:16px}#sc{right:16px}#spd{left:12px}#spd b{font-size:58px;min-width:92px}#bars{right:16px;bottom:112px;width:150px}#title .sub{font-size:23px}.sheet{padding:26px}#title{padding:0 5vw}#difs button{padding:10px 16px}#res #rows{grid-template-columns:auto 1fr auto 1fr;font-size:14px}#garage .sheet{margin:auto auto 0}.gr{grid-template-columns:1fr 120px}#title{background:color-mix(in srgb,var(--paper) 74%,transparent)}}
-#garage .row,#ach .row{position:sticky;bottom:-30px;background:var(--paper);padding:12px 0;margin-bottom:-12px}
+#garage .row,#ach .row,#bag .row{position:sticky;bottom:-30px;background:var(--paper);padding:12px 0;margin-bottom:-12px}
 @media(max-width:720px) and (orientation:portrait){#garage{align-items:flex-end}#garage .sheet{margin:0 auto 8px;max-height:60vh;padding:12px 16px}#garRows{grid-template-columns:1fr 1fr}#garage .gr{grid-template-columns:1fr;padding:6px 10px}#garage .gr div{display:none}}
 @media(max-height:880px){#garage .sheet{padding:14px 22px}#garage h1{font-size:30px;margin-bottom:6px}#garRows{gap:5px}.gr{padding:4px 12px}.gr b{font-size:17px}.gr span{font-size:12.5px}.gr i{font-size:10.5px;line-height:1.1}.gr u{height:5px}#garSet,#garPart,#garCol{margin-top:7px;gap:5px}#garSet button,#garPart button{padding:4px 7px;font-size:12px}#garCol button{width:25px;height:25px}#garage .row{margin-top:4px!important;padding:6px 0;bottom:-14px}#garage .go{padding:11px 34px;font-size:19px}}
 @media(max-height:680px){#res .sheet{padding:18px 30px}#rows{margin-top:12px;padding-top:12px;gap:4px 14px;font-size:15px}#total{font-size:48px}#res .row{margin-top:14px}#title .sub{margin:12px 0 16px}.keys{margin-top:16px;font-size:14px;gap:5px 12px}#title svg{width:300px}}
 @media(prefers-reduced-motion:reduce){#title svg path,#title svg .dot{animation:none;stroke-dashoffset:0}}
 @media(max-width:820px),(max-height:480px){#res h1{font-size:27px}#res #grade{font-size:42px}}
 @media(pointer:coarse) and (max-width:600px){#touch #tb{right:22px;bottom:214px}#hud #spd{left:20px;bottom:122px;transform:none}#hud #bars{bottom:auto;top:84px;width:128px}#brush{display:none}#touch #tl,#touch #tr{width:84px}}
+:lang(en){--kai:"Ink Free","Segoe Print","Bradley Hand","Noteworthy","Comic Sans MS",cursive}html:lang(en) .o,html:lang(en) h1,html:lang(en) .sub{font-weight:700}
+html:lang(en) #res #grade{position:static;font-size:44px;line-height:1.1;text-align:left;transform:rotate(-2deg);margin-bottom:6px}html:lang(en) .pk{font-size:14px}
+html:lang(en) #maps button[data-s="全彩"]::after{content:"Full"}html:lang(en) #maps button[data-s="到过"]::after{content:"Visited"}
+@media(min-width:1000px) and (max-height:880px){#garage .sheet{width:600px}#garage h1{display:none}#garCol{gap:4px}#garCol button{width:23px;height:23px}}
 </style>
 </head>
 <body>
@@ -147,7 +151,7 @@ input[type=range]{accent-color:var(--red);width:100%}
   <div id="maps" role="group" aria-label="选起点地图"></div>
   <div id="difs" role="group" aria-label="难度"></div>
   <div class="row" style="margin-top:0"><button class="go" id="play">开始</button><button id="friends">和朋友一起玩</button></div>
-  <div class="row row2" style="margin-top:12px"><button id="bCar"></button><button id="bBag"></button><button id="bAch"></button><b id="lapT"></b></div>
+  <div class="row row2" style="margin-top:12px"><button id="bCar"></button><button id="bBag"></button><button id="bAch"></button><button id="btnL" lang="en">English</button><b id="lapT"></b></div>
   <div class="keys"><span><kbd>←</kbd> <kbd>→</kbd></span><span>转向，油门自动</span><span><kbd>Shift</kbd></span><span>氮气</span><span><kbd>空格</kbd></span><span>跳起来，飞越车流</span><span><kbd>E</kbd></span><span>用技能</span><span><kbd>↓</kbd> <kbd>X</kbd></span><span>刹车，飘移</span><span><kbd>P</kbd> <kbd>M</kbd></span><span>暂停，静音</span></div>
 </div></main>
 <section id="pause" class="scr"><div class="sheet"><h1>暂停</h1><label>音乐<input type="range" id="vm" min="0" max="1" step=".05"></label><label>音效<input type="range" id="vs" min="0" max="1" step=".05"></label><label>画质<select id="vq"><option value="auto">自动</option><option value="-1">极速</option><option value="0">流畅</option><option value="1">清晰</option><option value="2">华丽</option></select></label><p id="fpsT" style="font-size:14px;font-weight:700;margin-top:12px"></p><p id="gpuTip" hidden></p><div class="row"><button class="go" id="resume">继续</button><button id="again">重新开始</button><button id="home">回标题</button></div></div></section>
@@ -208,6 +212,62 @@ const norm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l];};
 const $=id=>document.getElementById(id);
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const store={get(k,d){try{const v=localStorage.getItem('linea2.'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('linea2.'+k,JSON.stringify(v));}catch(e){}}};
+
+/* ===== 1.2 语言 =====
+   游戏里的文字都用中文写。选英文时, 网页一出现中文就在显示前换成英文, 所以别的文件不用管语言。
+   加新句子: 固定的放 EN, 带数字或名字的放 ENR。招牌和灯笼上的汉字是场景的一部分, 不翻译。 */
+const LANG=store.get('lang',/^zh/i.test(navigator.language||'')?'zh':'en');
+const EN={
+  // 标题
+  '世界是一张没上色的线稿':'The world is an unfinished sketch','开过去，把它画完':'Drive to colour it in','选起点地图':'Choose a starting map','难度':'Difficulty','开始':'Start','和朋友一起玩':'Play with friends',
+  '转向，油门自动':'Steer (gas is automatic)','氮气':'Nitro','空格':'Space','跳起来，飞越车流':'Hop over traffic','用技能':'Use skill','刹车，飘移':'Brake, drift','暂停，静音':'Pause, mute','轻松':'Easy','普通':'Normal','疯狂':'Crazy',
+  '海岸':'Coast','新山老街':'Old Street','地图':'The Map','茶山':'Tea Hills','皮影':'Shadow Play','霓虹':'Neon City','新柔长堤':'Causeway','柔佛海峡':'Johor Strait',
+  // 驾驶中
+  '上色':'Colour','全彩 ×2':'Full colour ×2','车况':'Car','空':'Empty','跳':'Hop','技能':'Skill','暂停':'Pause','左转':'Steer left','右转':'Steer right','声音 开':'Sound on','声音 关':'Sound off',
+  '吃颜料，给世界上色':'Pick up paint to colour the world','世界压平成地图':'The world folds into a map','点「跳」，空中再点跳更高':'Tap Hop, tap again in the air to go higher','空格跳，空中再按跳更高':'Space to hop, press again in the air to go higher','最后一张！':'Last one!',
+  '护盾挡住':'Shield blocked it','报废, 2 秒后重来':'Wrecked, back in 2 seconds','走!':'GO!','时间到':'Time is up','车辆报废':'Car wrecked','车况 +30':'Car +30','技能充能 +50%':'Skill charge +50%','全彩!  得分 ×2':'Full colour!  Score ×2','加速':'Boost','完成!':'Done!',
+  // 暂停
+  '音乐':'Music','音效':'Effects','画质':'Quality','自动':'Auto','极速':'Fastest','流畅':'Smooth','清晰':'Sharp','华丽':'Best','继续':'Resume','重新开始':'Restart','回标题':'Main menu',
+  '浏览器没开硬件加速，会很卡。请到浏览器设置里打开「使用图形加速」。':'Hardware acceleration is off, so the game will be slow. Turn on "Use graphics acceleration" in your browser settings.',
+  '浏览器正在用集成显卡。想要最高画质：Windows 设置 → 系统 → 屏幕 → 显示卡，把浏览器设成「高性能」，再重开。':'Your browser is using the integrated graphics. For the best quality: Windows Settings → System → Display → Graphics, set your browser to High performance, then reopen it.',
+  '打不开':'Cannot start','这个浏览器没有启用 WebGL2。请用新版 Chrome 或 Edge，并在设置里打开硬件加速。':'WebGL2 is not available in this browser. Use a recent Chrome or Edge and turn on hardware acceleration in its settings.',
+  // 联机
+  '名字':'Name','房间码':'Room code','加入朋友才要填':'Only to join a friend','你的车和颜色在标题页的「车库」里换。':'Change your car and colours in the Garage on the main menu.','开房间':'Open a room','进房间':'Join','加入房间':'Join room','复制链接':'Copy link','复制好了':'Copied','起点':'Start at','长度':'Length','跑完全部 8 张':'All 8 maps','开跑':'Start race','等房主开跑':'Waiting for the host to start','回房间':'Back to room',
+  '先填 8 位房间码':'Enter the 8-character room code first','请手动复制上面的链接':'Please copy the link above by hand','连不上联机服务，检查网络后再试':'Cannot reach the online service. Check your connection and try again','房主没有回应。请房主切回游戏页面再试，或检查房间码':'The host did not answer. Ask them to switch back to the game page, or check the room code','连不上房主，两边的网络不允许直连，换个 WiFi 再试':'Cannot connect: one of the networks blocks direct connections. Try another Wi-Fi',
+  '和房主的连接断开了':'Lost connection to the host','房主还没回应，请房主切回游戏页面…':'No answer yet. Ask the host to switch back to the game page…','连接断开了':'Connection lost','房间满了，最多 8 人':'The room is full (8 players at most)','朋友打开这个网址：':'Friends open this address:','把链接发给朋友，点开就能进来：':'Send this link to your friends. They open it to join:','他们正在比赛，这局跑完就能加入':'They are racing. You can join when this race ends','正在连接…':'Connecting…','跑完了，房间已断开':'Finished, but the room was disconnected','第一名':'1st place','还在跑':'still racing',
+  // 车库
+  '车库':'Garage','就开这台':'Drive this one','一键配色':'Colour schemes','选部位':'Choose a part','颜色':'Colours','最高速':'Top speed','加速力':'Pull','操控':'Handling','耐撞':'Toughness','车身':'Body','车顶':'Roof','轮圈':'Rims','卡钳':'Calipers','哑光':'Matte',
+  '平顺直加速，什么路都好开':'Smooth, easy on any road','起步轻快，钻缝之王，但比较脆':'Quick, nimble, but fragile','换挡干脆，回火噼啪，又快又稳':'Hard shifts, fast and steady','涡轮先憋再爆，极速最高，撞了最痛':'Turbo lag, then a big surge','冷气喷射，瞬间弹射，跳起来会翻滚':'Instant launch, barrel rolls','起步沉，越跑越有力，几乎撞不坏':'Slow start, hard to break',
+  '新山红':'JB red','珍珠白':'Pearl white','曜石黑':'Obsidian','水泥灰':'Concrete','液态银':'Silver','电光蓝':'Electric blue','霓虹紫':'Neon purple','酸性绿':'Acid green','熔岩橙':'Lava orange','热粉':'Hot pink','冰川青':'Glacier cyan','柠檬黄':'Lemon','深海蓝':'Deep sea','赛车绿':'Race green','古铜':'Bronze','沙丘':'Dune','酒红':'Wine','雾霾蓝':'Haze blue','松石':'Turquoise','丁香紫':'Lilac','隐形战机':'Stealth','电光':'Electric','霓虹夜':'Neon night','酸性':'Acid','古铜黑':'Bronze','冰川':'Glacier',
+  // 技能包
+  '技能包':'Skill packs','好了':'Done','吃颜料、擦身、飞越、踩车都会给技能充能，充满按':'Paint, near misses, hopping over cars and bouncing on them all charge your skill. When it is full, press','。':'.',
+  '泼墨包':'Ink pack','泼墨':'Ink','把前面的车全部掀飞，联机时糊朋友一脸':'Throws every car ahead into the air. Online, it splashes your friends','颜料上色 +25%':'Paint colours 25% more','磁力包':'Magnet pack','磁铁':'Magnet','10 秒内颜料和补给自动飞过来':'Paint and pickups fly to you for 10 seconds','平时拾取范围更大':'Wider pickup range','铁甲包':'Armour pack','护盾':'Shield','9 秒护盾，完全挡下一次撞击':'A 9-second shield that blocks one crash','受到的伤害 −35%':'35% less damage','火箭包':'Rocket pack','起飞':'Lift off','喷射升空 3 秒，从车流头顶飞过去':'Fly above the traffic for 3 seconds','蹦跳冷却减半':'Hop recharges twice as fast','时间包':'Time pack','慢放':'Slow time','5 秒内其他车几乎静止':'Other cars almost stop for 5 seconds','氮气获取 +50%':'50% more nitro','全彩包':'Rainbow pack','彩虹冲刺':'Rainbow dash','世界瞬间全彩，6 秒无敌，撞谁谁飞':'Instant full colour. For 6 seconds nothing can stop you','连击保持时间 +60%':'Combos last 60% longer',
+  // 画册与成就
+  '我的画册':'My album','关闭':'Close','评级标准':'How grades work','跑完一圈 +2.0；平均上色最多 +2.2（100% 时）；擦身超车最多 +1.0（45 次封顶）；每撞一次 −0.12。':'Finish the lap +2.0. Average colour up to +2.2 (at 100%). Near misses up to +1.0 (45 count). Each crash −0.12.','神作':'Masterwork','杰作':'Outstanding','佳作':'Fine work','习作':'Study','草稿':'Rough draft','0.8 或以下':'0.8 or less','全彩':'Full','到过':'Visited','到过，还没涂满':'Visited, not full yet','还是线稿':'Still a sketch','完成':'Done',
+  '第一笔':'First stroke','吃到第 1 滴颜料':'Pick up your first drop of paint','小画匠':'Apprentice','上色师':'Colourist','颜料大王':'Paint tycoon','上路了':'On the road','老司机':'Old hand','环岛一周':'Round the island','凌空':'Airborne','蹦起来飞越 10 台车':'Hop over 10 cars','飞人':'Flyer','飞越 80 台车':'Hop over 80 cars','好险':'Close call','贴身功夫':'Close work','针尖过人':'Needle threader','全彩时刻':'Full colour','第一次把世界涂满':'Fill the world with colour once','调色大师':'Palette master','彩虹制造机':'Rainbow machine','踩踩乐':'Stepping stones','弹簧腿':'Spring legs','跑完一圈':'One lap','跑完全部 8 张地图':'Finish all 8 maps','五圈长卷':'Long scroll','马拉松画家':'Marathon painter','停不下来':'Cannot stop','一局连跑 3 圈':'3 laps in one run','疯子画家':'Mad painter','疯狂难度跑完一圈':'Finish a lap on Crazy','一尘不染':'Spotless','一张地图零碰撞过关':'Finish a map without a crash','十连击':'Ten in a row','单局连击达到 10':'Reach a 10 combo in one run','风驰电掣':'Lightning','时速冲破 300':'Go faster than 300 km/h','两个人的路':'Road for two','和朋友跑完一局':'Finish a race with a friend','领先一步':'One step ahead','联机拿第一名':'Win an online race','画册集齐':'Album complete','8 张地图都涂满过':'Fill all 8 maps with colour',
+  // 结算
+  '里程':'Distance','用时':'Time','最高时速':'Top speed','平均上色':'Average colour','颜料':'Paint','擦身':'Near misses','踩车':'Bounces','撞车':'Crashes','继续下一圈':'Next lap','跑完全程，评级会高很多':'Finish the whole lap for a much better grade','多吃颜料，让世界保持更满的颜色':'Pick up more paint to keep the world colourful','少撞车，每撞一次都会扣评级':'Crash less. Every crash lowers your grade','多擦身超车，再往上一级':'Pass cars more closely to reach the next grade','满分画作，没有什么可以教你的了':'A perfect picture. There is nothing left to teach you'};
+const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+// [句型, 英文]。英文里的 $1 会先翻译一次
+const ENR=[[/^车库：(.+)$/,'Garage: $1'],[/^成就 (\d.*)$/,'Achievements $1'],[/^成就　(.+)$/,'Achievement: $1'],[/^技能包：(.+)$/,'Skill: $1'],[/^已跑完 (\d+) 圈$/,(m,a)=>a+(a==1?' lap':' laps')+' finished'],
+  [/^第 (\d+) 圈　(.+)$/,'Lap $1 · $2'],[/^第 (\d+) \/ (\d+) 张$/,'Map $1 / $2'],[/^第 (\d+ \/ \d+) 张　(.+)$/,'$1 · $2'],[/^最后一张！(.+)$/,'Last one! $1'],[/^(\d+) 挡$/,'Gear $1'],[/^(.+) (\d+)s$/,'$1 $2s'],
+  [/^(.+) 充满，点技能$/,'$1 ready, tap Skill'],[/^(.+) 充满，按 E$/,'$1 ready, press E'],[/^(.+) 泼了你一脸墨$/,'$1 splashed you with ink'],[/^踩!\s+\+(\d+)$/,'Bounce! +$1'],[/^飞跃 \+(\d+)$/,'Flyover +$1'],[/^擦身 \+(\d+)$/,'Near miss +$1'],[/^(.+) 到终点了$/,'$1 finished'],
+  [/^刚才约 (\d+) 帧\/秒，画质「(.+)」，显卡 (.+)$/,'About $1 frames per second, quality: $2, graphics: $3'],[/^未知$/,'unknown'],
+  [/^房间码 (.+)$/,'Room code $1'],[/^(\d+) 张地图$/,(m,a)=>a+(a==1?' map':' maps')],[/^第 (\d+) 名$/,(m,a)=>nth(+a)+' place'],[/^(.+?)　(.+?)(（房主）)?( ← 你)$/,(m,a,b,h)=>tr(a)+'  '+b+(h?' (host)':'')+' ← you'],[/^(.+?)　(.+?)（房主）$/,(m,a,b)=>tr(a)+'  '+b+' (host)'],[/^(\d+)  (.+)$/,'$1  $2'],[/^([\d.]+) 秒　(.+)$/,'$1 s  $2'],[/^车手(\d+)(.*)$/,'Driver $1$2'],[/^朋友$/,'Friend'],
+  [/^(车身|车顶|轮圈|卡钳) (.+)$/,'$1: $2'],[/^E　(.+?)：(.+)$/,'E  $1: $2'],[/^被动　(.+)$/,'Always on: $1'],[/^未解锁：(.+)（(.+)）$/,'Locked: $1 ($2)'],[/^奖励 (.+)$/,'Reward: $1'],[/^解锁 (.+)！回标题换上$/,'Unlocked: $1! Switch to it on the main menu'],
+  [/^整张地图跑完 (\d+) 圈(?:，最快一圈：(.+))?$/,(m,a,b)=>`Full laps finished: ${a}`+(b?'. Best lap: '+b.split('，').map(q=>q.replace(/^\S+/,tr)).join(', '):'')],[/^超过 ([\d.]+)$/,'above $1'],
+  [/^累计 (\d+) 滴颜料$/,'Pick up $1 drops of paint'],[/^累计开 (\d+) 公里$/,'Drive $1 km in total'],[/^擦身而过 (\d+) 次$/,'$1 near misses'],[/^涂满 (\d+) 次$/,'Fill the world $1 times'],[/^踩 (\d+) 台车$/,'Bounce on $1 cars'],[/^跑完 (\d+) 圈$/,'Finish $1 laps'],
+  [/^第 (\d+) 圈 跑完了$/,'Lap $1 finished'],[/^这圈 (\S+?)(，最快纪录！|，最快 (\S+))　累计 (\d+) 圈$/,(m,a,b,c,d)=>`This lap ${a}, `+(c?'best '+c:'new record!')+` · Laps in total: ${d}`],[/^第 (\d+) 圈，跑到第 (\d+) \/ (\d+) 张，还差 (\d+)% 就画完整张地图$/,'Lap $1, map $2 of $3. $4% left to finish the picture'],
+  [/^(轻松|普通|疯狂)新纪录$/,'New best on $1'],[/^(轻松|普通|疯狂)最佳 (.+)$/,'Best on $1: $2'],[/^继续第 (\d+) 圈$/,'Go on to lap $1'],[/^这局完成 (\d+) 个成就$/,'Achievements this run: $1'],
+  [/^评分 (\S+) = 跑完 (\S+) \+ 上色 (\S+) \+ 擦身 (\S+) − 撞车 (\S+?)(?:，(.+)要超过 (\S+))?$/,(m,a,b,c,d,e,f,g)=>`Score ${a} = finish ${b} + colour ${c} + near misses ${d} − crashes ${e}`+(f?`. ${tr(f)} needs more than ${g}`:'')]];
+const HAN=/[\u3400-\u9fff\u3000-\u3002]/;
+function tr(s){if(LANG==='zh'||!HAN.test(s))return s;const k=s.trim();let e=EN[k];if(e===undefined)for(const[r,o]of ENR){const m=r.exec(k);if(m){e=typeof o==='function'?o(...m):o.replace(/\$(\d)/g,(_,i)=>tr(m[i]||''));break;}}
+  return e===undefined?s:s.slice(0,s.length-s.trimStart().length).replace(/\u3000/g,'  ')+e+s.slice(s.trimEnd().length).replace(/\u3000/g,'   ');}
+document.documentElement.lang=LANG==='zh'?'zh-Hans':'en';
+if(LANG!=='zh'){document.title='LINEA';const AT=['aria-label','title','placeholder'];
+  const text=n=>{const v=tr(n.data);if(v!==n.data)n.data=v;},attr=(e,a)=>{const o=e.getAttribute(a);if(o){const v=tr(o);if(v!==o)e.setAttribute(a,v);}},
+    walk=n=>{if(n.nodeType===3)return text(n);if(n.nodeType!==1||n.tagName==='SCRIPT')return;for(const a of AT)attr(n,a);for(const c of n.childNodes)walk(c);};
+  walk(document.body);new MutationObserver(l=>{for(const m of l)if(m.type==='characterData')text(m.target);else if(m.type==='attributes')attr(m.target,m.attributeName);else m.addedNodes.forEach(walk);}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});}
 
 /* ===== 2. 材质编号与六章配色 =====
    几何阶段只写"材质编号", 颜色在合成阶段查表。
@@ -1599,7 +1659,7 @@ class Game{
       {w:T.top,yaw:0,p:-1.5695,f:.14,h:78,u:0,fw:27,x:0},{w:T.side,yaw:-PI/2,p:-.035,f:.15,h:clamp(64/asp,30,66),u:clamp(64/asp,30,66)*.27,fw:Math.min(24,.36*clamp(64/asp,30,66)*asp),x:0}];
     const sum=q[0].w+q[1].w+q[2].w,mix=(k,lg)=>{let a=0;for(const c of q)a+=c.w/sum*(lg?Math.log(c[k]):c[k]);return lg?Math.exp(a):a;};
     const yaw=this.camYaw+mix('yaw'),pt=mix('p')-(this.show&&asp<=1?.2:0),f=mix('f',1),H=mix('h',1)*(this.show&&asp<=1?1.75:1),dist=H/2/Math.tan(f/2),u=mix('u'),fw=mix('fw'),x=mix('x');
-    const c=this.W.at(P.s,x,0),h=here.h;if(this.show&&asp>1){const o=1.75;c.x-=Math.cos(yaw)*o;c.z-=Math.sin(yaw)*o;}else if(this.show)c.y-=3.3;const F=[Math.sin(h),0,-Math.cos(h)],sh=CALM?0:this.shake*.16*H/7.7,j=()=>rand(-1,1)*sh;
+    const c=this.W.at(P.s,x,0),h=here.h;if(this.show&&asp>1){const o=2.1;c.x-=Math.cos(yaw)*o;c.z-=Math.sin(yaw)*o;}else if(this.show)c.y-=3.3;const F=[Math.sin(h),0,-Math.cos(h)],sh=CALM?0:this.shake*.16*H/7.7,j=()=>rand(-1,1)*sh;
     const tgt=[c.x+F[0]*fw+j(),c.y+u+this.camY*lerp(lerp(.45,.8,smooth(1.8,5,this.camY)),.12,T.side)+j(),c.z+F[2]*fw+j()];
     const r=[Math.cos(yaw),0,Math.sin(yaw)],L=[Math.sin(yaw)*Math.cos(pt),Math.sin(pt),-Math.cos(yaw)*Math.cos(pt)],up=cross(r,L);
     const eye=[tgt[0]-L[0]*dist,tgt[1]-L[1]*dist,tgt[2]-L[2]*dist];return{eye,L,r,up,f,dist,asp};}
@@ -1629,7 +1689,7 @@ class Game{
     if(this.shield>0&&(this.shield>2||Math.sin(this.time*20)>0))for(let i=0;i<3;i++){const p=W.at(P.s,P.x,P.y+.35+i*.55);R.add('halo',p.x,p.y,p.z,p.h+this.time*(i%2?-3:3),1.75-i*.22,1,2.95-i*.4,.12*Math.sin(this.time*3+i),.1*Math.cos(this.time*3+i),0,3,4);}
     if(this.mp)Net.draw(this,sc);
     for(const c of this.cars){if(c.s-P.s>(chase?640:300))continue;const br=c.blink&&Math.sin(this.time*18)>0;this.vehicle(c.k,c.s,c.x,c.y,c.yaw,c.rl||0,c.pt||0,c.m,c.id,br||c.hit,c.s/.325,sc);}
-    for(const o of this.items){if(o.gone)continue;const p=W.at(o.s,o.x,o.y);if(o.k==='drop'){const z=(1+1.1*this.camT.top+.3*this.camT.side)*1.05,b=Math.sin(this.time*4+o.s*.35)*.1;R.add('drop',p.x,p.y+b,p.z,this.time*2.4+o.id,z,z,z,0,0,o.m,o.id,4);}else if(o.k==='heal'||o.k==='box'){const z=1.1+.6*this.camT.top,b=Math.sin(this.time*3+o.s)*.14;R.add(o.k,p.x,p.y+b,p.z,this.time*1.7+o.id,z,z,z,0,0,[M.DROP3,M.DROP2,M.DROP1][o.id%3|0],o.id,4);}else R.add('pad',p.x,p.y+.02,p.z,p.h,sc,1,sc,p.g,0,0,1,4);}
+    for(const o of this.items){if(o.gone||this.show)continue;const p=W.at(o.s,o.x,o.y);if(o.k==='drop'){const z=(1+1.1*this.camT.top+.3*this.camT.side)*1.05,b=Math.sin(this.time*4+o.s*.35)*.1;R.add('drop',p.x,p.y+b,p.z,this.time*2.4+o.id,z,z,z,0,0,o.m,o.id,4);}else if(o.k==='heal'||o.k==='box'){const z=1.1+.6*this.camT.top,b=Math.sin(this.time*3+o.s)*.14;R.add(o.k,p.x,p.y+b,p.z,this.time*1.7+o.id,z,z,z,0,0,[M.DROP3,M.DROP2,M.DROP1][o.id%3|0],o.id,4);}else R.add('pad',p.x,p.y+.02,p.z,p.h,sc,1,sc,p.g,0,0,1,4);}
     for(const o of this.obs){if(o.gone)continue;if(o.k==='parked'){this.vehicle(o.ck,o.s,o.x,0,0,0,0,o.m,o.id,0,0,sc);continue;}const p=W.at(o.s,o.x,(o.b||0)+(o.y||0));R.add(o.k,p.x,p.y,p.z,p.h+(o.yaw||0)+(o.r||0)*.4,1,1,1,o.r||0,0,0,hash(o.s+(o.b||0))*50,4);}
     for(const q of this.parts){if(q.k==='blob'&&chase&&(q.x-C.eye[0])**2+(q.y-C.eye[1])**2+(q.z-C.eye[2])**2<30)continue;const k=1-q.t/q.l,r=q.r*(q.gr?(.5+q.gr*q.t/q.l)*Math.min(1,k*2.4):k);R.add(q.k,q.x,q.y,q.z,q.a+q.t*6,r,r,r,q.k==='cube'?q.t*9:0,0,q.m,q.id,4);}
     R.shadowMark();{const old=P.s;for(const c of W.chunks.values())if(c.s>=nearS&&c.s<=old+far){chunks.push(c);for(const k in c.props)if(chase||k!=='blob')R.addMany(k,c.props[k]);}}
@@ -1838,7 +1898,7 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
     if(id){const b={title:'play',pause:'resume',res:'r1',lobby:Net.ws?'lbGo':Net.lan||$('lbCode').value?'lbIn':'lbNew',mpres:'mpBack',bag:'bagX',garage:'garX',ach:'achX'}[id];$(b).focus({preventScroll:true});}else document.activeElement&&document.activeElement.blur();},
   // 标题按钮上的进度, 地图缩略图上的印章
   prog(){$('bCar').textContent='车库：'+G_().my.name;$('bAch').textContent=`成就 ${Prog.done.size}/${ACH.length}`;$('lapT').textContent=Prog.s.fin?`已跑完 ${Prog.s.fin} 圈`:'';$('bBag').textContent='技能包：'+PACKS[Prog.pack].name;[...$('maps').children].forEach((e,i)=>{const b=Prog.book[ORDER[i]]||{};e.dataset.s=b.full?'全彩':b.done?'到过':'';});},
-  garage(){const g=G_();$('garRows').replaceChildren(...GARAGE.map((c,i)=>{const b=document.createElement('button');b.className='gr';b.setAttribute('aria-pressed',g.my===c);const T=(t,x,p=b)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e;};T('b',c.name);T('span',c.tip);const w=document.createElement('div');b.append(w);[['极速',(c.v-.86)/.24],['加速',(c.a-.8)/.42],['操控',(c.h-.78)/.44],['耐撞',(1.5-c.d)/1]].forEach(([n,v])=>{T('i',n,w);const m=document.createElement('u');m.style.setProperty('--p',clamp(v,.1,1));w.append(m);});
+  garage(){const g=G_();$('garRows').replaceChildren(...GARAGE.map((c,i)=>{const b=document.createElement('button');b.className='gr';b.setAttribute('aria-pressed',g.my===c);const T=(t,x,p=b)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e;};T('b',c.name);T('span',c.tip);const w=document.createElement('div');b.append(w);[['最高速',(c.v-.86)/.24],['加速力',(c.a-.8)/.42],['操控',(c.h-.78)/.44],['耐撞',(1.5-c.d)/1]].forEach(([n,v])=>{T('i',n,w);const m=document.createElement('u');m.style.setProperty('--p',clamp(v,.1,1));w.append(m);});
       b.onclick=()=>{g.my=c;store.set('car',i);Snd.fx('ui');UI.garage();UI.prog();};return b;}));
     const put=s=>{g.skin=s;store.set('paint',s);Snd.fx('ui');UI.garage();},B=(t,on,fn,c)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);if(c)b.className=c;b.onclick=fn;return b;},n=this.part||0;
     $('garSet').replaceChildren(...COMBO.map(([t,s])=>{const b=B(t,g.skin===s,()=>put(s)),i=document.createElement('i');i.style.background=`conic-gradient(from 45deg,${paintC(s,1)} 25%,${paintC(s,2)} 0 50%,${paintC(s,0)} 0 75%,${paintC(s,3)} 0)`;b.prepend(i);return b;}));
@@ -1867,6 +1927,7 @@ const UI={last:{},set(id,v){if(this.last[id]!==v){this.last[id]=v;$(id).textCont
   $('play').onclick=$('again').onclick=$('r1').onclick=()=>{full();start();};$('resume').onclick=()=>pause(false);$('btnP').onclick=()=>pause(true);$('home').onclick=$('r3').onclick=home;
   $('bBag').onclick=()=>{UI.bag();UI.show('bag');};$('bAch').onclick=()=>{UI.ach();UI.show('ach');};$('bagX').onclick=$('achX').onclick=()=>UI.show('title');$('bCar').onclick=()=>{G.show=1;UI.garage();UI.show('garage');};$('garX').onclick=()=>{G.show=0;UI.show('title');};
   const Q=$('vq');Q.value=store.get('q','auto');Q.onchange=()=>{store.set('q',Q.value);applyQ();};const applyQ=()=>{const v=Q.value;R.auto=v==='auto';const m=store.get('aq',null),ok=R.auto&&m&&m.g===R.gpu&&Date.now()-m.at<432e5;R.setTier(ok?m.t:R.auto?(R.weak?0:2):+v);if(ok)R.scale=m.s;slow=n=0;};$('gpuTip').hidden=!R.weak;$('gpuTip').textContent=R.soft?'浏览器没开硬件加速，会很卡。请到浏览器设置里打开「使用图形加速」。':'浏览器正在用集成显卡。想要最高画质：Windows 设置 → 系统 → 屏幕 → 显示卡，把浏览器设成「高性能」，再重开。';
+  $('btnL').textContent=LANG==='zh'?'English':'中文';$('btnL').lang=LANG==='zh'?'en':'zh-Hans';$('btnL').onclick=()=>{store.set('lang',LANG==='zh'?'en':'zh');location.reload();};
   // 联机大厅
   Net.G=G;const lobby=()=>{UI.show('lobby');Net.ui();};$('friends').onclick=lobby;$('lbX').onclick=()=>{if(Net.ws){const w=Net.ws;Net.ws=null;w.close();Net.list=[];}home();};
   ORDER.forEach((q,i)=>$('lbMap').add(new Option(CH[q].name,i)));$('lbName').value=store.get('name','');

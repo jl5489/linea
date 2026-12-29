@@ -114,13 +114,17 @@ input[type=range]{accent-color:var(--red);width:100%}
 #btnP{position:fixed;right:30px;top:100px;padding:9px 13px;font-size:15px;display:none}#btnP.on{display:block}
 .keys span:nth-child(4n+3){margin-left:14px}
 @media(max-width:720px){#book{grid-template-columns:repeat(4,1fr)}#btnS{top:52px;right:16px}#btnP{top:100px;right:16px}.keys{grid-template-columns:auto 1fr!important}.keys span{margin-left:0!important}#maps{grid-template-columns:repeat(4,1fr)}#maps button{font-size:15px}#chap b{font-size:28px}#mini{width:96px}#lapn{font-size:14px}#clock{font-size:42px}#sc{font-size:26px}#card h2{font-size:64px}#big{font-size:130px}#brush{display:none}#chap{left:16px}#sc{right:16px}#spd{left:12px}#spd b{font-size:58px;min-width:92px}#bars{right:16px;bottom:112px;width:150px}#title .sub{font-size:23px}.sheet{padding:26px}#title{padding:0 5vw}#difs button{padding:10px 16px}#res #rows{grid-template-columns:auto 1fr auto 1fr;font-size:14px}#garage .sheet{margin:auto auto 0}.gr{grid-template-columns:1fr 120px}#title{background:color-mix(in srgb,var(--paper) 74%,transparent)}}
-#garage .row,#ach .row{position:sticky;bottom:-30px;background:var(--paper);padding:12px 0;margin-bottom:-12px}
+#garage .row,#ach .row,#bag .row{position:sticky;bottom:-30px;background:var(--paper);padding:12px 0;margin-bottom:-12px}
 @media(max-width:720px) and (orientation:portrait){#garage{align-items:flex-end}#garage .sheet{margin:0 auto 8px;max-height:60vh;padding:12px 16px}#garRows{grid-template-columns:1fr 1fr}#garage .gr{grid-template-columns:1fr;padding:6px 10px}#garage .gr div{display:none}}
 @media(max-height:880px){#garage .sheet{padding:14px 22px}#garage h1{font-size:30px;margin-bottom:6px}#garRows{gap:5px}.gr{padding:4px 12px}.gr b{font-size:17px}.gr span{font-size:12.5px}.gr i{font-size:10.5px;line-height:1.1}.gr u{height:5px}#garSet,#garPart,#garCol{margin-top:7px;gap:5px}#garSet button,#garPart button{padding:4px 7px;font-size:12px}#garCol button{width:25px;height:25px}#garage .row{margin-top:4px!important;padding:6px 0;bottom:-14px}#garage .go{padding:11px 34px;font-size:19px}}
 @media(max-height:680px){#res .sheet{padding:18px 30px}#rows{margin-top:12px;padding-top:12px;gap:4px 14px;font-size:15px}#total{font-size:48px}#res .row{margin-top:14px}#title .sub{margin:12px 0 16px}.keys{margin-top:16px;font-size:14px;gap:5px 12px}#title svg{width:300px}}
 @media(prefers-reduced-motion:reduce){#title svg path,#title svg .dot{animation:none;stroke-dashoffset:0}}
 @media(max-width:820px),(max-height:480px){#res h1{font-size:27px}#res #grade{font-size:42px}}
 @media(pointer:coarse) and (max-width:600px){#touch #tb{right:22px;bottom:214px}#hud #spd{left:20px;bottom:122px;transform:none}#hud #bars{bottom:auto;top:84px;width:128px}#brush{display:none}#touch #tl,#touch #tr{width:84px}}
+:lang(en){--kai:"Ink Free","Segoe Print","Bradley Hand","Noteworthy","Comic Sans MS",cursive}html:lang(en) .o,html:lang(en) h1,html:lang(en) .sub{font-weight:700}
+html:lang(en) #res #grade{position:static;font-size:44px;line-height:1.1;text-align:left;transform:rotate(-2deg);margin-bottom:6px}html:lang(en) .pk{font-size:14px}
+html:lang(en) #maps button[data-s="全彩"]::after{content:"Full"}html:lang(en) #maps button[data-s="到过"]::after{content:"Visited"}
+@media(min-width:1000px) and (max-height:880px){#garage .sheet{width:600px}#garage h1{display:none}#garCol{gap:4px}#garCol button{width:23px;height:23px}}
 </style>
 </head>
 <body>
@@ -147,7 +151,7 @@ input[type=range]{accent-color:var(--red);width:100%}
   <div id="maps" role="group" aria-label="选起点地图"></div>
   <div id="difs" role="group" aria-label="难度"></div>
   <div class="row" style="margin-top:0"><button class="go" id="play">开始</button><button id="friends">和朋友一起玩</button></div>
-  <div class="row row2" style="margin-top:12px"><button id="bCar"></button><button id="bBag"></button><button id="bAch"></button><b id="lapT"></b></div>
+  <div class="row row2" style="margin-top:12px"><button id="bCar"></button><button id="bBag"></button><button id="bAch"></button><button id="btnL" lang="en">English</button><b id="lapT"></b></div>
   <div class="keys"><span><kbd>←</kbd> <kbd>→</kbd></span><span>转向，油门自动</span><span><kbd>Shift</kbd></span><span>氮气</span><span><kbd>空格</kbd></span><span>跳起来，飞越车流</span><span><kbd>E</kbd></span><span>用技能</span><span><kbd>↓</kbd> <kbd>X</kbd></span><span>刹车，飘移</span><span><kbd>P</kbd> <kbd>M</kbd></span><span>暂停，静音</span></div>
 </div></main>
 <section id="pause" class="scr"><div class="sheet"><h1>暂停</h1><label>音乐<input type="range" id="vm" min="0" max="1" step=".05"></label><label>音效<input type="range" id="vs" min="0" max="1" step=".05"></label><label>画质<select id="vq"><option value="auto">自动</option><option value="-1">极速</option><option value="0">流畅</option><option value="1">清晰</option><option value="2">华丽</option></select></label><p id="fpsT" style="font-size:14px;font-weight:700;margin-top:12px"></p><p id="gpuTip" hidden></p><div class="row"><button class="go" id="resume">继续</button><button id="again">重新开始</button><button id="home">回标题</button></div></div></section>

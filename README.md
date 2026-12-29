@@ -6,9 +6,9 @@ A 3D line-art racing game. Pick up paint and the world around your car turns fro
 
 [![Trailer: a pencil-sketch old street fills with colour, then becomes a map, a shadow play and a neon city](docs/trailer.gif)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
 
-**[▶ Play now](https://jl5489.github.io/linea/)**　·　[Watch the trailer with sound (21 s)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
+**[▶ Play now](https://jl5489.github.io/linea/)**　·　[Watch the trailer with sound (23 s)](https://jl5489.github.io/linea/docs/linea-trailer.mp4)
 
-The trailer is real footage from the game engine, with the colouring sped up and the HUD hidden. The in-game text is currently in Chinese.
+The trailer is real footage from the game engine, with the colouring sped up and the HUD hidden. The game is in English and Chinese: it follows your browser's language, and a button on the main menu switches it.
 
 ![Johor Bahru old street, half sketch and half colour](docs/old-street.jpg)
 
@@ -22,9 +22,9 @@ The trailer is real footage from the game engine, with the colouring sped up and
 
 **With friends** (up to 8 players, anywhere):
 
-1. The host clicks 和朋友一起玩 (Play with friends), then 开房间 (Open a room)
-2. Copy the link and send it. Friends open it and click 加入房间 (Join room)
-3. When everyone is in, the host clicks 开跑 (Start)
+1. The host clicks Play with friends, then Open a room
+2. Copy the link and send it. Friends open it and click Join room
+3. When everyone is in, the host clicks Start race
 
 The host's page must stay open; closing it ends the room. If the host is on a phone and switches to a chat app to send the link, they should switch back to the game so friends can connect. The players' networks must allow direct connections. Some mobile data and office networks do not, so try another Wi-Fi if it fails.
 
@@ -63,11 +63,11 @@ Every run ends with a grade. It adds up four things, and the result page shows e
 
 | Grade | Total |
 |---|---|
-| 神作 Masterwork | above 3.4 |
-| 杰作 Outstanding | above 2.7 |
-| 佳作 Fine work | above 1.6 |
-| 习作 Study | above 0.8 |
-| 草稿 Rough draft | 0.8 or less |
+| Masterwork | above 3.4 |
+| Outstanding | above 2.7 |
+| Fine work | above 1.6 |
+| Study | above 0.8 |
+| Rough draft | 0.8 or less |
 
 Example: a finished lap, 62% average colour, 14 near misses and 2 crashes gives 2.0 + 1.36 + 0.31 − 0.24 = 3.44, a Masterwork.
 
@@ -75,7 +75,7 @@ Example: a finished lap, 62% average colour, 14 near misses and 2 crashes gives 
 
 ## If it runs slowly
 
-Press P. The pause menu shows the frame rate, the picture quality and the graphics card in use. Set the quality to 极速 (Fastest). On a laptop that is using its integrated graphics, open Windows Settings → System → Display → Graphics and set your browser to High performance.
+Press P. The pause menu shows the frame rate, the picture quality and the graphics card in use. Set the quality to Fastest. On a laptop that is using its integrated graphics, open Windows Settings → System → Display → Graphics and set your browser to High performance.
 
 ## Online play and privacy
 
@@ -99,6 +99,7 @@ node --test
 
 | File | What it does |
 |---|---|
+| `12_lang.js` | English text for the interface (the code itself is written in Chinese) |
 | `20_theme.js` | Colours and light for each map |
 | `30_mesh.js` | Models: traffic, houses and so on |
 | `35_cars.js` | Tools for building detailed car bodies |
